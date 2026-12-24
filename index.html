@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090b0a" />
+    <meta name="description" content="LUDEX — Forged by Discipline" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png" />
+    <link rel="icon" href="icons/icon-192-v2.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>LUDEX — Forged by Discipline</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" data-view="home"
+        ><img src="assets/logo/ludex-logo.png" alt="LUDEX" /><span
+          >LUDE<span class="green">X</span></span
+        ></a
+      >
+      <div class="top-actions">
+        <button id="settings-open" class="icon-button" type="button" data-view="settings" aria-label="Configuración" title="Configuración">⚙</button><button id="top-avatar" class="top-avatar" type="button" data-view="profile" aria-label="Abrir perfil">L</button>
+        
+      </div>
+    </header>
+    <main>
+      <section id="home" class="view active">
+        <div class="home-heading"><div><p class="eyebrow">ARENA · TU RENDIMIENTO</p><h1 id="greet">Hola</h1><p class="muted" id="today-date"></p></div><div class="home-crest" aria-hidden="true"><img src="assets/logo/helmet-mark.png" alt="" /></div></div>
+        <article class="panel motivation-card" id="motivation-card"></article>
+        <section class="hero-metrics"><div><span>RACHA</span><strong id="hero-streak">0</strong><small>días</small></div><div><span>VOLUMEN</span><strong id="hero-volume">0</strong><small>kg movidos</small></div><div><span>RUNNING</span><strong id="hero-km">0</strong><small>km totales</small></div></section>
+        <article class="panel home-chart-panel"><div class="panel-heading"><h2>Actividad · últimos 7 días</h2><span class="chart-tag">SEMANAL</span></div><div id="home-activity-chart" class="home-bars"></div></article>
+        <div id="streak-badge" class="streak-badge" hidden></div>
+        <div class="home-tools"><button class="text-btn" id="home-edit" type="button">⚙ Personalizar Inicio</button></div>
+        <div id="home-customize" class="panel form" hidden></div>
+        <div id="home-modules">
+          <article class="panel today" id="today-card"></article>
+          <article class="panel" id="home-week-card"><h2>Tu semana de combate</h2><div id="week-strip" class="wstrip"></div></article>
+          <article class="panel" id="home-goals-card"></article>
+          <article class="panel" id="home-records-card"></article>
+          <article class="panel" id="home-recent-card"><div class="panel-heading"><h2>Actividad reciente</h2><button class="text-btn" data-view="progress">Ver todo</button></div><div id="recent-list" class="history-feed"></div></article>
+        </div>
+        <div class="stats-grid">
+          <article class="stat">
+            <span class="muted">Entrenamientos</span
+            ><strong id="workout-count">0</strong>
+          </article>
+          <article class="stat">
+            <span class="muted">Tiempo total</span
+            ><strong id="total-time">0 min</strong>
+          </article>
+          <article class="stat">
+            <span class="muted">Series</span><strong id="total-sets">0</strong>
+          </article>
+        </div>
+
+      </section>
+      <section id="routines" class="view">
+        <p class="eyebrow">PLANIFICACIÓN</p>
+        <h1>Mis rutinas</h1><div id="rt-tabs" class="seg"><button type="button" data-rt="mine" class="on">Mis rutinas</button><button type="button" data-rt="tpl">Rutinas de LUDEX</button></div>
+<div id="rt-mine">
+        <article class="panel">
+          <h2>Mi semana</h2>
+          <p class="muted">Elige qué rutina haces cada día.</p>
+          <div id="week-plan"></div>
+        </article>
+        <div class="row">
+          <button class="primary" id="new-routine">Nueva rutina</button
+          ><button class="secondary" data-view="library">Biblioteca</button>
+        </div>
+        <div id="builder" class="panel form" hidden><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
+          <label for="r-name">Nombre de la rutina</label
+          ><input
+            id="r-name"
+            maxlength="60"
+            placeholder="Ej. Pecho y tríceps"
+          /><label for="r-notes">Notas</label
+          ><textarea
+            id="r-notes"
+            rows="2"
+            placeholder="Objetivo o indicaciones"
+          ></textarea>
+          <h2 class="section-title">Ejercicios</h2>
+          <div id="r-items" class="stack"></div>
+          <h2>Añadir ejercicio</h2>
+          <input
+            id="pick-q"
+            placeholder="Buscar ejercicio…"
+            aria-label="Buscar ejercicio"
+          /><select id="pick-g" aria-label="Grupo muscular"></select>
+          <div id="pick-list" class="picklist"></div><div id="pick-new" class="form" hidden><h3>Nuevo ejercicio</h3><label for="pn-name">Nombre</label><input id="pn-name"><label for="pn-muscle">Grupo muscular</label><select id="pn-muscle"></select><label for="pn-equip">Equipamiento</label><select id="pn-equip"></select><div class="row"><button class="primary" id="pn-save" type="button">Guardar y añadir</button><button class="secondary" id="pn-cancel" type="button">Cancelar</button></div></div>
+          <div class="row">
+            <button class="primary" id="save-routine">Guardar rutina</button
+            ><button class="secondary" id="cancel-routine">Cancelar</button>
+          </div>
+        </div>
+        <div id="routine-list" class="stack"></div>
+      </div>
+<div id="rt-tpl" hidden><p class="muted">Rutinas listas para empezar. Añádelas a tus rutinas para editarlas a tu medida.</p><h2 class="section-title">Programas semanales</h2><div id="prog-list" class="stack"></div><h2 class="section-title">Por grupo muscular</h2><div id="tpl-list" class="stack"></div></div></section>
+      <section id="library" class="view">
+        <p class="eyebrow">BIBLIOTECA</p>
+        <h1>Ejercicios</h1>
+        <button id="lib-add" class="secondary" type="button">Crear ejercicio propio</button><input
+          id="exercise-search"
+          placeholder="Buscar ejercicio…"
+          aria-label="Buscar ejercicio"
+        />
+        <div class="chips" id="muscle-filters"></div>
+        <select id="eq-filter" aria-label="Equipamiento"></select>
+        <div id="library-list" class="stack"></div>
+        <article class="panel form">
+          <h2>Añadir ejercicio propio</h2>
+          <input
+            id="custom-exercise-name"
+            placeholder="Nombre del ejercicio"
+          /><select id="custom-muscle" aria-label="Grupo muscular del ejercicio"></select
+          ><select id="custom-equipment" aria-label="Equipamiento del ejercicio"></select
+          ><select id="custom-type" aria-label="Tipo de ejercicio">
+            <option value="w">Con peso y repeticiones</option>
+            <option value="b">Peso corporal</option>
+            <option value="t">Por tiempo (segundos)</option>
+            <option value="d">Por distancia (km)</option></select
+          ><textarea
+            id="custom-how"
+            rows="2"
+            placeholder="Cómo se hace (opcional)"
+          ></textarea
+          ><button id="save-custom-exercise" class="secondary">
+            Guardar ejercicio
+          </button>
+        </article>
+      </section>
+      <section id="train" class="view">
+        <p class="eyebrow">MODO ENTRENAMIENTO</p>
+        <h1>Entrenar</h1>
+        <div id="train-idle" class="panel form">
+          <div id="today-training"></div>
+          <h2>Otras opciones de entrenamiento</h2>
+          <div id="idle-routines" class="stack"></div>
+          <button id="start-free" class="primary">Entrenamiento libre</button>
+        </div>
+        <div id="train-live" hidden>
+          <div class="panel form">
+            <input id="s-name" aria-label="Nombre de la sesión" /><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
+            <div class="sstats">
+              <div>
+                <small>Tiempo</small><strong id="elapsed">00:00</strong>
+              </div>
+              <div><small>Series</small><strong id="s-sets">0/0</strong></div>
+              <div>
+                <small>Ejercicios</small><strong id="s-vol">0/0</strong></div><div><small>Volumen</small><strong id="s-live-volume">0 kg</strong>
+              </div>
+            </div>
+            <button id="begin" class="primary">Iniciar entrenamiento</button
+            ><button id="pause-session" class="secondary" hidden>Pausar</button>
+          </div>
+          <div id="live-items" class="stack"></div>
+          <div class="panel form">
+            <label for="add-ex">Añadir ejercicio a la sesión</label
+            ><select id="add-ex"></select
+            ><button id="add-ex-btn" class="secondary">Añadir ejercicio</button
+            ><button class="text-btn" id="sess-new" type="button">¿No está? Crear ejercicio propio</button><label for="s-notes">Notas de la sesión</label
+            ><textarea
+              id="s-notes"
+              rows="2"
+              placeholder="Cómo te sentiste…"
+            ></textarea>
+            <div class="row">
+              <button id="finish-session" class="primary">
+                Finalizar y guardar</button
+              ><button id="discard-session" class="secondary">Descartar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="run" class="view">
+        <p class="eyebrow">RUNNERS</p>
+        <h1>Correr</h1>
+        <div class="stats-grid">
+          <article class="stat">
+            <span class="muted">Esta semana</span
+            ><strong id="run-week">0</strong><small>km</small>
+          </article>
+          <article class="stat">
+            <span class="muted">Total</span><strong id="run-total">0</strong
+            ><small>km</small>
+          </article>
+          <article class="stat">
+            <span class="muted">Salidas</span><strong id="run-count">0</strong>
+          </article>
+        </div>
+        <div id="run-idle" class="panel form">
+          <h2>Nueva salida</h2>
+          <p class="muted">
+            Usa el GPS del teléfono para medir distancia y ritmo en tiempo real.
+            También puedes importar un GPX de tu reloj o app (Garmin, Strava, Apple, etc.).
+          </p>
+          <button id="start-run" class="primary">Empezar con GPS</button>
+          <label class="filebtn secondary" style="margin-top:10px">
+            Importar GPX / TCX
+            <input id="import-gpx" type="file" accept=".gpx,.tcx,application/gpx+xml" hidden />
+          </label>
+          <p class="muted" style="margin-top:12px;font-size:12px">
+            Nota: la sincronización en vivo con relojes (Apple Watch, Garmin…) requiere las apps oficiales.
+            LUDEX mide con el GPS del dispositivo y permite importar/exportar GPX para intercambiar con otras apps.
+          </p>
+        </div>
+        <div id="run-live" class="panel" hidden>
+          <div class="run-live-grid">
+            <div>
+              <small class="muted">TIEMPO</small>
+              <div id="run-time" class="big">00:00</div>
+            </div>
+            <div>
+              <small class="muted">DISTANCIA</small>
+              <div id="run-dist" class="big-sm">0.00 <span>km</span></div>
+            </div>
+            <div>
+              <small class="muted">RITMO</small>
+              <div id="run-pace" class="big-sm">--:-- <span>/km</span></div>
+            </div>
+          </div>
+          <p id="gps-status" class="muted" style="margin:8px 0 0;font-size:12px">Buscando GPS…</p>
+          <div class="row" style="margin-top:14px">
+            <button id="pause-run" class="secondary">Pausar</button>
+            <button id="end-run" class="primary">Terminar</button>
+          </div>
+        </div>
+        <div id="run-form" class="panel form" hidden>
+          <h2>Carrera terminada</h2>
+          <p id="run-sum" class="muted"></p>
+          <label for="run-km">Distancia (km)</label>
+          <input id="run-km" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ej. 5.2" />
+          <label for="run-notes">Notas</label>
+          <input id="run-notes" placeholder="Terreno, sensaciones…" />
+          <div class="row">
+            <button id="save-run" class="primary">Guardar carrera</button>
+            <button id="discard-run" class="secondary">Descartar</button>
+          </div>
+          <button id="export-gpx" class="secondary" style="width:100%;margin-top:8px" hidden>Exportar GPX</button>
+        </div>
+        <h2 class="section-title">Historial de carreras</h2>
+        <div id="run-list" class="stack"></div>
+      </section>
+      <section id="progress" class="view">
+        <p class="eyebrow">EVOLUCIÓN</p>
+        <h1>Tu progreso</h1>
+        <div class="stats-grid">
+          <article class="stat">
+            <span class="muted">Sesiones</span><strong id="p-count">0</strong>
+          </article>
+          <article class="stat">
+            <span class="muted">Series</span><strong id="p-sets">0</strong>
+          </article>
+          <article class="stat">
+            <span class="muted">Tiempo</span><strong id="p-volume">0</strong
+            ><small id="p-unit">min</small>
+          </article>
+        </div>
+        <div class="progress-filter panel"><label for="progress-range">Periodo</label><select id="progress-range"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="180">6 meses</option><option value="365">1 año</option><option value="all">Todo el historial</option></select></div>
+        <div class="stats-grid progress-extra"><article class="stat"><span class="muted">Volumen total</span><strong id="p-total-volume">0 kg</strong></article><article class="stat"><span class="muted">Promedio semanal</span><strong id="p-average">0</strong></article><article class="stat"><span class="muted">Racha actual</span><strong id="p-streak-detail">0 días</strong></article></div>
+        <article class="panel"><h2>Último entrenamiento</h2><div id="latest-workout-summary"><p class="muted">Tu resumen aparecerá después de entrenar.</p></div></article><article class="panel"><h2>Sesiones por semana</h2><div id="volume-chart" class="chart"></div></article>
+        <article class="panel"><h2>Evolución de fuerza</h2><label for="strength-exercise">Ejercicio</label><select id="strength-exercise"></select><div id="strength-chart" class="chart"></div></article><article class="panel"><h2>Distribución muscular</h2><div id="p-muscles"></div><h3 class="section-title">Grupos menos trabajados</h3><div id="groups-undertrained"></div></article><article class="panel"><h2>Calendario de actividad</h2><p class="muted">Últimos 28 días · entrenamientos y descansos</p><div id="activity-calendar" class="activity-calendar"></div></article>
+        <article class="panel form"><h2>Objetivos personales</h2><label for="goal-weekly">Entrenamientos por semana</label><input id="goal-weekly" type="number" min="1" max="14" value="4"><label for="goal-exercise">Ejercicio para objetivo de fuerza</label><select id="goal-exercise"></select><label for="goal-1rm">Objetivo de 1RM estimado (unidad configurada)</label><input id="goal-1rm" type="number" min="0" step="0.5"><label for="goal-body-weight">Peso corporal objetivo (unidad configurada)</label><input id="goal-body-weight" type="number" min="0" step="0.1"><button class="primary" id="save-goals">Guardar objetivos</button><div id="goal-progress"></div></article>
+        <article class="panel form"><h2>Evolución corporal (opcional)</h2><p class="muted">Registra tus mediciones para comparar cambios con el tiempo.</p><div class="two-col"><div><label for="body-weight">Peso corporal (unidad configurada)</label><input id="body-weight" type="number" min="0" step="0.1"></div><div><label for="body-fat">Grasa corporal (%)</label><input id="body-fat" type="number" min="0" max="100" step="0.1"></div><div><label for="body-waist">Cintura (cm)</label><input id="body-waist" type="number" min="0" step="0.1"></div><div><label for="body-chest">Pecho (cm)</label><input id="body-chest" type="number" min="0" step="0.1"></div><div><label for="body-arm">Brazo (cm)</label><input id="body-arm" type="number" min="0" step="0.1"></div><div><label for="body-leg">Pierna (cm)</label><input id="body-leg" type="number" min="0" step="0.1"></div></div><label for="body-photo">Foto de evolución (opcional)</label><input id="body-photo" type="file" accept="image/*"><button class="primary" id="body-save">Guardar medición</button><div id="body-gallery" class="body-gallery"></div><p id="body-latest" class="muted">Sin registros corporales</p><div id="body-history"></div></article>
+        <article class="panel"><h2>Running</h2><p class="muted">Tus sesiones de carrera y GPS siguen disponibles.</p><button class="secondary wide2" data-view="run">Abrir seguimiento de carrera</button></article>
+        <article class="panel">
+          <h2>Kilómetros corridos</h2>
+          <strong class="big"><span id="p-km">0</span></strong>
+          <span class="muted">km</span>
+        </article>
+        <h2 class="section-title">Historial</h2>
+        <div id="history-list" class="stack"></div>
+      </section>
+      <section id="records" class="view">
+        <p class="eyebrow">RENDIMIENTO · HITOS</p>
+        <h1>Récords personales</h1>
+        <p class="muted">Tus mejores marcas se actualizan automáticamente al guardar entrenamientos.</p>
+        <article class="panel">
+          <div class="panel-heading"><h2>Mis marcas</h2><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div></div>
+          <button class="secondary" id="pr-add">Añadir récord manual</button>
+          <div id="pr-form" class="form" hidden>
+           <label for="pr-name">Ejercicio</label><input id="pr-name" list="pr-names" autocomplete="off" placeholder="Escribe o elige un ejercicio"><datalist id="pr-names"></datalist>
+           <div class="two-col"><div><label for="pr-w" id="pr-wl">Peso</label><input id="pr-w" type="number" inputmode="decimal" min="0" step="0.5"></div><div><label for="pr-r">Repeticiones</label><input id="pr-r" type="number" inputmode="numeric" min="1" value="1"></div></div>
+           <label for="pr-d">Fecha</label><input id="pr-d" type="date">
+           <div class="row"><button class="primary" id="pr-save">Guardar récord</button><button class="secondary" id="pr-cancel">Cancelar</button></div>
+          </div>
+          <div id="pr-list"></div>
+        </article>
+      </section>
+      <section id="profile" class="view">
+        <article class="pcard">
+          <label for="pf-photo" class="avatar" id="avatar"></label
+          ><input id="pf-photo" type="file" accept="image/*" hidden />
+          <h2 id="pc-name"></h2>
+          <span class="pgoal" id="pc-goal"></span>
+          <div class="pstats" id="pc-stats"></div>
+        </article>
+        <form id="profile-form">
+          <article class="panel form">
+            <h2>Datos personales</h2>
+            <label for="pf-name">Nombre</label
+            ><input
+              id="pf-name"
+              autocomplete="name"
+              placeholder="Cómo te llamamos"
+            /><label for="pf-email">Correo electrónico</label
+            ><input
+              id="pf-email"
+              type="email"
+              autocomplete="email"
+              placeholder="tucorreo@ejemplo.com"
+            /><label for="pf-phone">Teléfono</label
+            ><input
+              id="pf-phone"
+              type="tel"
+              autocomplete="tel"
+              placeholder="+53 5 000 0000"
+            /><label for="pf-birth">Fecha de nacimiento</label
+            ><input id="pf-birth" type="date" /><label for="pf-sex">Sexo</label
+            ><select id="pf-sex">
+              <option value="">Prefiero no decirlo</option>
+              <option>Hombre</option>
+              <option>Mujer</option>
+              <option>Otro</option>
+            </select>
+          </article>
+          <article class="panel form">
+            <h2>Tu cuerpo</h2>
+            <div class="two-col">
+              <div>
+                <label for="pf-height">Estatura (cm)</label
+                ><input
+                  id="pf-height"
+                  type="number"
+                  inputmode="numeric"
+                  min="50"
+                  max="250"
+                  placeholder="175"
+                />
+              </div>
+              <div>
+                <label id="bw-label" for="pf-weight">Peso corporal</label
+                ><input
+                  id="pf-weight"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.1"
+                />
+              </div>
+            </div>
+            <label for="profile-units">Unidad de peso</label
+            ><select id="profile-units">
+              <option value="kg">Kilogramos (kg)</option>
+              <option value="lb">Libras (lb)</option>
+            </select>
+          </article>
+          <article class="panel form">
+            <h2>Entrenamiento</h2>
+            <label for="pf-goal">Objetivo principal</label
+            ><select id="pf-goal">
+              <option>Ganar músculo</option>
+              <option>Perder grasa</option>
+              <option>Mejorar fuerza</option>
+              <option>Mejorar resistencia</option>
+              <option>Correr mejor</option>
+              <option>Mantenerme activo</option></select
+            ><label for="pf-level">Nivel</label
+            ><select id="pf-level">
+              <option>Principiante</option>
+              <option>Intermedio</option>
+              <option>Avanzado</option></select
+            ><label for="pf-target">Entrenamientos por semana</label
+            ><input id="pf-target" type="number" min="1" max="14" /><label
+              >Días preferidos</label
+            >
+            <div id="pf-days" class="chipwrap"></div>
+            <label>Equipamiento disponible</label>
+            <div id="pf-equip" class="chipwrap"></div>
+            <label for="pf-notes">Lesiones o limitaciones</label
+            ><textarea id="pf-notes" rows="2" placeholder="Opcional"></textarea>
+          </article>
+          <button class="primary wide2" type="submit">Guardar perfil</button>
+        </form>
+      </section>
+      <section id="settings" class="view">
+        <p class="eyebrow">LUDEX · PREFERENCIAS</p>
+        <h1>Configuración</h1>
+        <article class="panel form">
+          <h2>Apariencia</h2>
+          <p class="muted">Elige la apariencia de LUDEX.</p><button id="settings-theme-toggle" class="secondary" type="button">Cambiar a tema claro</button>
+          <h2>Unidades</h2>
+          <label for="settings-units">Unidad de peso</label>
+          <select id="settings-units"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select>
+        </article>
+        <article class="panel form">
+          <h2>El espíritu del gladiador</h2><p class="muted">Recibe una frase de disciplina y superación al comenzar tu día en LUDEX.</p><label class="setting-check"><input id="motivation-notifications" type="checkbox" checked> Activar notificación motivacional diaria</label><button class="secondary" id="motivation-enable" type="button">Permitir notificaciones en este dispositivo</button><small id="motivation-permission" class="muted"></small><p class="muted">Nota: iOS y algunos navegadores no permiten programar notificaciones locales fiables desde una PWA cerrada. LUDEX mostrará la notificación al abrirse cuando el permiso esté concedido; para una entrega diaria con la app cerrada se necesitaría un servicio push.</p><h3>Frases favoritas</h3><div id="motivation-favorites"></div>
+        </article>
+        <article class="panel form">
+          <h2>Aplicación y dispositivo</h2>
+          <div class="device-status"><span class="status-dot"></span><div><b id="connection-detail">Estado de conexión</b><small>La conexión se comprueba en este dispositivo</small></div></div>
+          <p class="muted">LUDEX v<span id="app-ver"></span> · REYNOLD TECHNOLOGIES<br><small id="app-changelog">Correcciones de estabilidad, rutinas, récords y actualización segura.</small><br>Tus entrenamientos se guardan en este dispositivo y funcionan sin conexión.</p>
+          <button id="check-updates" class="primary wide2" type="button">Buscar actualizaciones</button>
+          <p id="update-feedback" class="muted" aria-live="polite">Las actualizaciones también se comprueban automáticamente.</p>
+          <button id="test-sound" class="secondary">Probar sonido del descanso</button>
+          <button id="export-data" class="secondary">Exportar copia de seguridad</button>
+          <label class="secondary filebtn">Importar copia de seguridad<input id="import-data" type="file" accept="application/json,.json" hidden /></label>
+          <button id="install-button" class="secondary" hidden>Instalar LUDEX</button>
+        </article>
+        <article class="panel form">
+          <div class="suggestion-box"><h3>💬 Ayúdanos a mejorar LUDEX</h3><p class="muted">Envía ideas, errores o solicita nuevas funciones.</p><form id="suggestion-form" class="form"><select id="suggestion-type" aria-label="Tipo de sugerencia"><option>Idea para una función</option><option>Nuevo ejercicio</option><option>Problema o error</option><option>Mejora visual</option><option>Integración con dispositivo</option></select><textarea id="suggestion-text" rows="3" maxlength="1000" required placeholder="Cuéntanos qué te gustaría ver en LUDEX…"></textarea><button class="primary" type="submit">Enviar sugerencia</button></form><p id="suggestion-feedback" class="muted" aria-live="polite"></p></div>
+        </article>
+      </section>
+    </main>
+    <div id="rest-panel" class="rest-panel fixed" hidden>
+      <div class="rest-info">
+        <small>DESCANSO</small>
+        <strong id="rest-countdown">00:00</strong>
+      </div>
+      <div class="rest-bar"><div id="rest-progress" class="rest-progress"></div></div>
+      <div class="row0">
+        <button id="more-rest" class="secondary">+30 s</button>
+        <button id="skip-rest" class="secondary">Saltar</button>
+      </div>
+    </div>
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-view="home" aria-label="Inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" data-view="routines" aria-label="Rutinas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="m7 4-3 3 3 3M17 14l3 3-3 3"/></svg>
+        <span>Rutinas</span>
+      </button>
+      <button class="nav-item cta" data-view="train" aria-label="Entrenar">
+        <span class="cta-helmet"><img src="assets/logo/helmet-mark.png" alt="" /></span>
+        <span>Entrenar</span>
+      </button>
+      <button class="nav-item" data-view="records" aria-label="Récords">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-7-3h6"/></svg>
+        <span>Récords</span>
+      </button>
+      <button class="nav-item" data-view="progress" aria-label="Progreso">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
+        <span>Progreso</span>
+      </button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

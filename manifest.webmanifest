@@ -1,0 +1,23 @@
+{
+  "name": "LUDEX — Forged by Discipline",
+  "short_name": "LUDEX",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b0a",
+  "theme_color": "#090b0a",
+  "description": "LUDEX 0.8.1 — Entrenamiento, rutinas y progreso. Publicado por REYNOLD TECHNOLOGIES.",
+  "icons": [
+    {
+      "src": "icons/icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}
