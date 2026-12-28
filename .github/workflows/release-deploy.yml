@@ -1,0 +1,137 @@
+
+name: Deploy official LUDEX Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to deploy (e.g. v0.9.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Determine release tag
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ "$EVENT_NAME" = "release" ]; then
+            TAG="$EVENT_TAG"
+          else
+            TAG="$INPUT_TAG"
+          fi
+
+          if [ -z "$TAG" ]; then
+            echo "Release tag is missing."
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download official release ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          mkdir -p dist package
+
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "LUDEX_v*.zip" \
+            --dir package
+
+          COUNT=$(find package -maxdepth 1 -type f -name 'LUDEX_v*.zip' | wc -l)
+
+          if [ "$COUNT" -ne 1 ]; then
+            echo "Expected exactly one LUDEX ZIP."
+            exit 1
+          fi
+
+      - name: Validate and extract package
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          ZIP=$(find package -maxdepth 1 -type f -name 'LUDEX_v*.zip')
+
+          unzip -q "$ZIP" -d dist
+
+          REQUIRED=(
+            index.html
+            app.js
+            data.js
+            styles.css
+            service-worker.js
+            manifest.webmanifest
+          )
+
+          for FILE in "${REQUIRED[@]}"; do
+            if [ ! -f "dist/$FILE" ]; then
+              echo "Missing required file: $FILE"
+              exit 1
+            fi
+          done
+
+          echo "Package structure validated."
+
+      - name: Validate application version
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          VERSION="${TAG#v}"
+
+          grep -F "VER = \"$VERSION\"" dist/app.js
+
+          if [ $? -ne 0 ]; then
+            echo "App version does not match Release tag."
+            exit 1
+          fi
+
+      - name: Create official version information
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release view "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json name,publishedAt,url \
+            > release.json
+
+          VERSION="${TAG#v}"
+
+          jq --arg version "$VERSION" \
+             --arg tag "$TAG" \
+             '{version:$version, tag:$tag, title:.name,
+               published_at:.publishedAt, release_url:.url}' \
+             release.json > dist/version.json
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy official release
+        id: deployment
+        uses: actions/deploy-pages@v5
