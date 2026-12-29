@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - test/ludex-0.9.4-accounts
+    paths:
+      - 'LUDEX_v094_CANDIDATA_CUENTAS.zip'
 
 permissions:
   contents: write
