@@ -45,6 +45,7 @@ const blank = () => ({
   runs: [],
   profile: {},
   theme: "dark",
+  accent: "green",
   units: "kg",
   active: null,
   run: null,
@@ -108,6 +109,7 @@ function sanitize(d) {
   d.analytics = d.analytics === 0 ? 0 : 1;
   d.units = d.units === "lb" ? "lb" : "kg";
   if (typeof d.theme !== "string" || !/^[a-z]{1,12}$/.test(d.theme)) d.theme = "dark";
+  d.accent = ["green", "bronze", "crimson", "steel"].includes(d.accent) ? d.accent : "green";
   if (!obj(d.profile)) d.profile = {};
   if (!obj(d.plan)) d.plan = {};
   d.plan = Object.fromEntries(Object.entries(d.plan).filter(([k]) => /^[0-6]$/.test(k)).map(([k, v]) => [k, sid(v)]));
@@ -1548,6 +1550,7 @@ function fillSettings() {
   if ($("app-ver")) $("app-ver").textContent = VER;
   if ($("app-changelog")) $("app-changelog").textContent = "Rutinas, mensaje diario, 1RM, navegación Liquid Glass y caché/Safari reforzados.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+  if ($("settings-accent")) $("settings-accent").value = db.accent || "green";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
   if($("motivation-notifications")) $("motivation-notifications").checked=m.notifications!==false;
   if($("motivation-permission")) $("motivation-permission").textContent=("Notification" in window)?(Notification.permission==="granted"?"Permiso de notificaciones concedido":Notification.permission==="denied"?"Notificaciones bloqueadas en el navegador":"Permiso aún no solicitado"):"Este navegador no admite notificaciones";
@@ -1695,7 +1698,16 @@ function applyTheme(theme) {
   if (control) control.textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   save();
 }
+function applyAccent(accent, persist = true) {
+  const value = ["green", "bronze", "crimson", "steel"].includes(accent) ? accent : "green";
+  document.body.classList.remove("accent-bronze", "accent-crimson", "accent-steel");
+  if (value !== "green") document.body.classList.add("accent-" + value);
+  db.accent = value;
+  if ($("settings-accent")) $("settings-accent").value = value;
+  if (persist) save();
+}
 $("settings-theme-toggle").onclick = () => applyTheme(db.theme === "light" ? "dark" : "light");
+if ($("settings-accent")) $("settings-accent").onchange = (e) => applyAccent(e.target.value);
 function status() {
   const el = $("connection-detail");
   if (el) el.textContent = navigator.onLine ? "Con conexión" : "Sin conexión · modo local disponible";
@@ -1724,6 +1736,7 @@ $("custom-equipment").innerHTML = EQ.map((g) => `<option>${g}</option>`).join(
   "",
 );
 if (db.theme === "light") document.body.classList.add("light");
+applyAccent(db.accent, false);
 if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
 status();
 renderHome();
