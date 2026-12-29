@@ -122,14 +122,58 @@
     if (!isObject(base)) return mergeInitial(local,remote);
     return mergeValue(base,local,remote,'');
   }
-  function readBase(uid) {
+  let baseDbPromise = null;
+  function openBaseDb() {
+    if (!window.indexedDB) return Promise.reject(new Error('IndexedDB no está disponible.'));
+    if (!baseDbPromise) baseDbPromise = new Promise((resolve,reject) => {
+      const request = window.indexedDB.open('ludex_sync_v1',1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => { baseDbPromise = null; reject(request.error || new Error('No se pudo abrir el almacenamiento de sincronización.')); };
+      request.onblocked = () => { baseDbPromise = null; reject(new Error('El almacenamiento de sincronización está ocupado.')); };
+    });
+    return baseDbPromise;
+  }
+  async function readBase(uid) {
+    try {
+      const db = await openBaseDb();
+      const value = await new Promise((resolve,reject) => {
+        const tx = db.transaction('state','readonly');
+        const request = tx.objectStore('state').get(uid);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      if (value && Number.isInteger(value.revision) && isObject(value.payload)) return value;
+    } catch (_) {}
     try {
       const value = JSON.parse(localStorage.getItem(BASE_PREFIX + uid) || 'null');
       return value && Number.isInteger(value.revision) && isObject(value.payload) ? value : null;
     } catch (_) { return null; }
   }
-  function writeBase(uid, revision, payload) {
-    try { localStorage.setItem(BASE_PREFIX + uid, JSON.stringify({ revision, payload })); } catch (_) {}
+  async function writeBase(uid, revision, payload) {
+    const value = { revision, payload };
+    try {
+      const db = await openBaseDb();
+      await new Promise((resolve,reject) => {
+        const tx = db.transaction('state','readwrite');
+        tx.objectStore('state').put(value,uid);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('No se pudo guardar la revisión local.'));
+      });
+      try { localStorage.removeItem(BASE_PREFIX + uid); } catch (_) {}
+      return true;
+    } catch (_) {
+      try { localStorage.setItem(BASE_PREFIX + uid,JSON.stringify(value)); return true; }
+      catch (_) { return false; }
+    }
+  }
+  async function baseStorageReady(bytes) {
+    try { await openBaseDb(); return true; }
+    catch (_) { return bytes < 300000; }
   }
   function setStatus(message,bad=false) { window.LUDEX_ACCOUNT?.setSyncStatus(message,bad); }
   function schedule(delay=1400) {
@@ -166,7 +210,7 @@
     if (bytes > MAX_BYTES) { setStatus('Los datos superan el límite de sincronización de 5 MB. Siguen guardados en este dispositivo.',true); return; }
     busy = true; needsSync = false;
     if (manual) setStatus('Sincronizando…');
-    let base = readBase(userId);
+    if (!(await baseStorageReady(bytes))) { setStatus('Este navegador no permite guardar de forma segura la base de sincronización. Tus datos siguen guardados localmente.',true); return; }\n    let base = await readBase(userId);
     let expected = base?.revision ?? 0;
     let merged = local;
     try {
@@ -183,7 +227,7 @@
           } else if (latest && !equal(latest,local)) {
             needsSync = true;
           }
-          writeBase(userId,result.revision,result.payload || merged);
+          if (!(await writeBase(userId,result.revision,result.payload || merged))) throw new Error('No se pudo guardar el punto de control local. La sincronización se reintentará sin borrar tus datos.');
           retryDelay = 4000;
           try { localStorage.setItem(OWNER_KEY,userId); } catch (_) {}
           setStatus('Sincronización automática al día · revisión ' + result.revision);
@@ -203,7 +247,7 @@
               finally { applying = false; }
               if (!applied) throw new Error('No se pudo guardar la copia sincronizada en este dispositivo. Comprueba el espacio disponible.');
             } else if (latest && !equal(latest,local)) needsSync = true;
-            writeBase(userId,expected,remote);
+            if (!(await writeBase(userId,expected,remote))) throw new Error('No se pudo guardar el punto de control local. La sincronización se reintentará sin borrar tus datos.');
             retryDelay = 4000;
             try { localStorage.setItem(OWNER_KEY,userId); } catch (_) {}
             setStatus('Sincronización automática al día · revisión ' + expected);
