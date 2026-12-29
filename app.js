@@ -147,10 +147,52 @@ let db = load(),
   wl = null,
   snd = null,
   unl = 0;
+window.LUDEX_APP_DATA = () => db;
+function ensureSyncIds(target = db) {
+  let changed = false;
+  const makeId = (prefix) => prefix + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  const addId = (item, prefix) => {
+    if (item && typeof item === "object" && !Array.isArray(item) && !item.id) {
+      item.id = makeId(prefix);
+      changed = true;
+    }
+  };
+  (target.custom || []).forEach((item) => addId(item, "c"));
+  (target.routines || []).forEach((routine) => {
+    addId(routine, "r");
+    (routine.items || []).forEach((item) => addId(item, "ri"));
+  });
+  (target.workouts || []).forEach((workout) => {
+    addId(workout, "w");
+    (workout.sets || []).forEach((set) => addId(set, "ws"));
+  });
+  (target.runs || []).forEach((run) => addId(run, "run"));
+  (target.prs || []).forEach((record) => addId(record, "pr"));
+  (target.bodyLogs || []).forEach((entry) => addId(entry, "body"));
+  (target.suggestions || []).forEach((entry) => addId(entry, "sug"));
+  return changed;
+}
+window.LUDEX_APPLY_SYNC = (incoming) => {
+  if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return false;
+  const currentView = document.querySelector(".view.active")?.id;
+  const activeSession = db.active;
+  const activeRun = db.run;
+  const nextDb = norm({ ...incoming, active: activeSession, run: activeRun });
+  ensureSyncIds(nextDb);
+  nextDb.lastSave = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(nextDb)); } catch (_) { return false; }
+  db = nextDb;
+  applyAccent(db.accent, false);
+  if (currentView) go(currentView, true);
+  return true;
+};
+if (ensureSyncIds()) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} }
 function save() {
   try {
+    ensureSyncIds();
     db.lastSave = Date.now();
     localStorage.setItem(KEY, JSON.stringify(db));
+    try { window.LUDEX_SYNC?.onLocalSave(db); } catch (_) {}
     return 1;
   } catch (e) {
     toast("No se pudo guardar en este navegador. Mira el aviso rojo de arriba.");
