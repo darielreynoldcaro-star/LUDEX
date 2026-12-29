@@ -38,7 +38,7 @@
       $('account-form').onsubmit = async e => { e.preventDefault(); await signIn($('account-email').value, $('account-password').value); };
       $('account-register').onclick = () => signUp($('account-email').value, $('account-password').value);
     } else {
-      box.innerHTML = `<div class="account-summary"><b>${escapeHtml(u.email || 'Cuenta LUDEX')}</b><span class="muted" id="account-role">Consultando perfil…</span></div><div class="row"><button class="primary" id="account-import" type="button">Guardar mis datos en mi cuenta</button><button class="secondary" id="account-logout" type="button">Cerrar sesión</button></div><button class="secondary" id="account-creator" type="button">Activar perfil de creador</button><p class="muted">Tus datos originales permanecen guardados en este dispositivo. La copia en la cuenta no los elimina.</p>`;
+      box.innerHTML = `<div class="account-summary"><b>${escapeHtml(u.email || 'Cuenta LUDEX')}</b><span class="muted" id="account-role">Consultando perfil…</span></div><div class="row"><button class="primary" id="account-import" type="button">Guardar mis datos en mi cuenta</button><button class="secondary" id="account-logout" type="button">Cerrar sesión</button></div><button class="secondary" id="account-creator" type="button">Quiero ser creador</button><p class="muted">Tus datos originales permanecen guardados en este dispositivo. La copia en la cuenta no los elimina.</p>`;
       $('account-import').onclick = importLocal;
       $('account-logout').onclick = signOut;
       $('account-creator').onclick = requestCreator;
@@ -77,7 +77,7 @@
     finally { btn.disabled = false; }
   }
   async function requestCreator() {
-    try { await authed('/rest/v1/rpc/request_ludex_creator', { method: 'POST', body: '{}' }); status('Perfil de creador activado correctamente.'); await loadProfile(); }
+    try { await authed('/rest/v1/rpc/request_ludex_creator', { method: 'POST', body: '{}' }); status('Tu perfil ya tiene acceso de creador.'); await loadProfile(); }
     catch (e) { status(e.message, true); }
   }
   window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint };
