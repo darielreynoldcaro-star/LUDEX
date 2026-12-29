@@ -145,10 +145,23 @@ let db = load(),
   wl = null,
   snd = null,
   unl = 0;
+window.LUDEX_APP_DATA = () => db;
+window.LUDEX_APPLY_SYNC = (incoming) => {
+  if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return false;
+  const currentView = document.querySelector(".view.active")?.id;
+  const activeSession = db.active;
+  const activeRun = db.run;
+  db = norm({ ...incoming, active: activeSession, run: activeRun });
+  db.lastSave = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) { return false; }
+  if (currentView) go(currentView, true);
+  return true;
+};
 function save() {
   try {
     db.lastSave = Date.now();
     localStorage.setItem(KEY, JSON.stringify(db));
+    try { window.LUDEX_SYNC?.onLocalSave(db); } catch (_) {}
     return 1;
   } catch (e) {
     toast("No se pudo guardar en este navegador. Mira el aviso rojo de arriba.");
@@ -1540,13 +1553,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas LUDEX y copia segura de datos; rutinas, 1RM, Liquid Glass y estabilidad PWA reforzada.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática entre dispositivos, uso sin conexión y protección de datos locales.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas LUDEX y copia segura de datos; rutinas, 1RM, Liquid Glass y estabilidad PWA reforzada.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática entre dispositivos, uso sin conexión y protección de datos locales.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
   if($("motivation-notifications")) $("motivation-notifications").checked=m.notifications!==false;
