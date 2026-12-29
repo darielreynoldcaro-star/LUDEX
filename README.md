@@ -134,6 +134,19 @@ Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
 - Service Worker con respaldo de la caché anterior y recuperación de portada offline.
 - Versión del manifiesto y de la aplicación sincronizadas en 0.9.3.
 
+## LUDEX 0.9.5 · Mercado de rutinas (rama de pruebas)
+- Añade la pestaña Mercado dentro de Rutinas: catálogo público, búsqueda, categorías y orden por popularidad/precio.
+- Los perfiles con rol creador pueden publicar una rutina guardada, con descripción, categoría, nivel, duración y precio.
+- La publicación conserva una copia privada de la rutina y de los ejercicios necesarios; el catálogo público solo expone metadatos y una vista previa.
+- Las compras se procesan mediante una operación atómica en Supabase; la rutina adquirida se incorpora a Mis rutinas y puede recuperarse desde Mis compras.
+- Cartera interna: 1 crédito LUDEX = 1 CUP. Los créditos de compra no se transfieren entre usuarios.
+- Comisión por venta: 20% para LUDEX y 80% para el creador. Las ganancias del creador se mantienen separadas del saldo para compras.
+- Solicitudes de recarga por EnZona y Transfermóvil, con verificación manual en administración. La integración automática con Pagath/webhooks queda pendiente de credenciales y configuración.
+- Solicitudes de retiro a BANDEC, BPA, BANMET u otro banco; el saldo queda reservado y administración registra el pago o devuelve el saldo si rechaza la solicitud.
+- El panel de administración incluye estadísticas, moderación, revisión de recargas/retiros y asignación de créditos sandbox para pruebas sin dinero real.
+- No hay transferencias de créditos entre usuarios. No se procesa ningún pago real automáticamente en esta versión.
+- Migraciones de lectura segura y administración: `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql`.
+
 ## LUDEX 0.9.4 · primera fase de cuentas (preparación)
 - Añade registro e inicio/cierre de sesión con Supabase Auth.
 - Crea perfiles con rol inicial `user`; el usuario puede solicitar el rol `creator`. El rol `admin` no se puede asignar desde el cliente.
