@@ -84,19 +84,32 @@
     }
   }
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function startSync() {
+    const uid = user()?.id;
+    if (uid) window.LUDEX_SYNC?.start(uid);
+    else window.LUDEX_SYNC?.stop();
+  }
   async function signIn(email, password) {
-    try { status('Iniciando sesión…'); const s = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email.trim(), password }) }, false); storeSession(s); paint(); status('Sesión iniciada.'); }
+    try { status('Iniciando sesión…'); const s = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email.trim(), password }) }, false); storeSession(s); paint(); startSync(); status('Sesión iniciada.'); }
     catch (e) { status(e.message, true); }
   }
   async function signUp(email, password) {
     if (!email || password.length < 8) return status('Introduce un correo válido y una contraseña de al menos 8 caracteres.', true);
-    try { status('Creando cuenta…'); const s = await request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email.trim(), password }) }, false); if (s.access_token) storeSession(s); paint(); status(s.access_token ? 'Cuenta creada e iniciada.' : 'Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.'); }
+    try { status('Creando cuenta…'); const s = await request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email.trim(), password }) }, false); if (s.access_token) storeSession(s); paint(); if (s.access_token) startSync(); status(s.access_token ? 'Cuenta creada e iniciada.' : 'Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.'); }
     catch (e) { status(e.message, true); }
   }
-  async function signOut() { try { if (session?.access_token) await authed('/auth/v1/logout', { method: 'POST' }); } catch (_) {} storeSession(null); paint(); status('Sesión cerrada.'); }
+  async function signOut() { try { if (session?.access_token) await authed('/auth/v1/logout', { method: 'POST' }); } catch (_) {} window.LUDEX_SYNC?.stop(); storeSession(null); paint(); status('Sesión cerrada.'); }
   async function loadProfile() {
-    try { const p = await authed('/rest/v1/profiles?select=display_name,role&id=eq.' + encodeURIComponent(user().id)); const row = p[0]; const el = $('account-role'); if (el) el.textContent = row ? 'Rol: ' + row.role : 'Perfil pendiente de crear'; }
-    catch (e) { const el = $('account-role'); if (el) el.textContent = 'No se pudo cargar el perfil: ' + e.message; }
+    try {
+      const p = await authed('/rest/v1/profiles?select=display_name,role&id=eq.' + encodeURIComponent(user().id));
+      const row = p[0] || null;
+      const el = $('account-role');
+      if (el) el.textContent = row ? 'Rol: ' + row.role : 'Perfil pendiente de crear';
+      return row;
+    } catch (e) {
+      const el = $('account-role'); if (el) el.textContent = 'No se pudo cargar el perfil: ' + e.message;
+      return null;
+    }
   }
   async function importLocal() {
     const btn = $('account-import'); if (!btn || !user()) return;
@@ -118,12 +131,28 @@
     try { await authed('/rest/v1/rpc/request_ludex_creator', { method: 'POST', body: '{}' }); status('Tu perfil ya tiene acceso de creador.'); await loadProfile(); }
     catch (e) { status(e.message, true); }
   }
-  window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint };
-  async function init() { session = readSession(); if (session?.refresh_token && needsRefresh(session)) await refresh(); paint(); }
+  function setSyncStatus(message, bad = false) {
+    const el = $('account-feedback');
+    if (el) { el.textContent = message || ''; el.classList.toggle('bad', !!bad); }
+  }
+  async function syncRequest(payload, revision) {
+    return authed('/rest/v1/rpc/ludex_sync_data', {
+      method: 'POST',
+      body: JSON.stringify({ p_payload: payload, p_expected_revision: revision })
+    });
+  }
+  async function getProfile() {
+    if (!user()) return null;
+    const rows = await authed('/rest/v1/profiles?select=display_name,role&id=eq.' + encodeURIComponent(user().id));
+    return rows[0] || null;
+  }
+  window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint, request: authed, getProfile, syncRequest, setSyncStatus };
+  async function init() { session = readSession(); if (session?.refresh_token && needsRefresh(session)) await refresh(); paint(); startSync(); }
   window.addEventListener('storage', event => {
     if (event.key === SESSION_KEY) {
       session = readSession();
       paint();
+      startSync();
     }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
