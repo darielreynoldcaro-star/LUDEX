@@ -17,6 +17,18 @@ body.light {
   --text: #172019;
   --muted: #647168;
 }
+body.accent-bronze {
+  --green: #d6a35d;
+  --green2: #b77b34;
+}
+body.accent-crimson {
+  --green: #e35b61;
+  --green2: #bb3b47;
+}
+body.accent-steel {
+  --green: #73bde5;
+  --green2: #438dbb;
+}
 body {
   margin: 0;
   background: var(--bg);
