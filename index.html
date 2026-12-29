@@ -62,7 +62,7 @@
       </section>
       <section id="routines" class="view">
         <p class="eyebrow">PLANIFICACIÓN</p>
-        <h1>Mis rutinas</h1><div id="rt-tabs" class="seg"><button type="button" data-rt="mine" class="on">Mis rutinas</button><button type="button" data-rt="tpl">Rutinas de LUDEX</button></div>
+        <h1>Mis rutinas</h1><div id="rt-tabs" class="seg"><button type="button" data-rt="mine" class="on">Mis rutinas</button><button type="button" data-rt="tpl">Rutinas de LUDEX</button><button type="button" data-rt="market">Mercado</button></div>
 <div id="rt-mine">
         <article class="panel">
           <h2>Mi semana</h2>
@@ -101,7 +101,7 @@
         </div>
         <div id="routine-list" class="stack"></div>
       </div>
-<div id="rt-tpl" hidden><p class="muted">Rutinas listas para empezar. Añádelas a tus rutinas para editarlas a tu medida.</p><h2 class="section-title">Programas semanales</h2><div id="prog-list" class="stack"></div><h2 class="section-title">Por grupo muscular</h2><div id="tpl-list" class="stack"></div></div></section>
+<div id="rt-tpl" hidden><p class="muted">Rutinas listas para empezar. Añádelas a tus rutinas para editarlas a tu medida.</p><h2 class="section-title">Programas semanales</h2><div id="prog-list" class="stack"></div><h2 class="section-title">Por grupo muscular</h2><div id="tpl-list" class="stack"></div></div><div id="rt-market" hidden><div id="market-root"></div></div></section>
       <section id="library" class="view">
         <p class="eyebrow">BIBLIOTECA</p>
         <h1>Ejercicios</h1>
@@ -392,7 +392,7 @@
       <section id="settings" class="view">
         <p class="eyebrow">LUDEX · PREFERENCIAS</p>
         <h1>Configuración</h1>
-        <article class="panel form" id="account-panel"><h2>Cuenta LUDEX</h2><p class="muted">Entrena sin conexión como siempre. La cuenta permite conservar una copia de tus datos y, más adelante, usar la tienda y las funciones conectadas.</p><div id="account-state"></div><p id="account-feedback" class="muted" aria-live="polite"></p></article>
+        <article class="panel form" id="account-panel"><h2>Cuenta LUDEX</h2><p class="muted">Entrena sin conexión como siempre. La cuenta permite sincronizar tus datos, publicar rutinas, comprar programas y gestionar tus ventas.</p><div id="account-state"></div><p id="account-feedback" class="muted" aria-live="polite"></p></article>
         <article class="panel form" id="health"><h2>Estado de guardado</h2><p id="health-sum" class="muted"></p><div class="row"><button id="health-test" class="secondary" type="button">Probar guardado</button><button id="health-copy" class="secondary" type="button">Copiar informe</button></div><div id="health-bak" hidden><p id="health-bak-t" class="muted"></p><button id="health-restore" class="secondary" type="button">Restaurar copia automática</button></div></article>
 <article class="panel form">
           <h2>Apariencia</h2>
@@ -462,5 +462,6 @@
     <script src="sync.js"></script>
     <script src="data.js"></script>
     <script src="app.js"></script>
+    <script src="marketplace.js"></script>
   </body>
 </html>
