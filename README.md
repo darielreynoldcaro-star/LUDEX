@@ -16,8 +16,16 @@
 
 El diagnóstico solo puede informar errores detectables desde el navegador; no puede observar fallos internos del servidor o del dispositivo que no se expongan a la aplicación. Las sugerencias y errores pendientes se guardan localmente mientras no haya conexión.
 
+## Cuentas y copias de seguridad 0.9.4
+- El registro e inicio de sesión usan Supabase Auth.
+- El perfil se crea automáticamente con rol user; el usuario puede activar su propio perfil creator.
+- La copia inicial se guarda en public.ludex_user_data y no modifica los datos del dispositivo.
+- Las copias se deduplican en servidor por el contenido JSONB; se conserva compatibilidad con copias anteriores y se limita el tamaño a 5 MB.
+- La lectura de copias está restringida por RLS al propietario. La escritura se realiza mediante una función SECURITY DEFINER con search_path vacío.
+- Esta etapa ofrece copia del dispositivo a la cuenta; no debe presentarse como sincronización bidireccional automática.
+
 ## Validación pendiente
-Esta carpeta es una preparación para pruebas, no una publicación oficial. Antes de desplegar, prueba el envío de sugerencias, la captura de un error controlado, el modo sin conexión y los permisos del panel. No se ha realizado ningún despliegue ni cambio en GitHub.
+Esta carpeta es una candidata de pruebas, no una publicación oficial. Prueba el guardado de una copia, repítelo para verificar que no duplica, comprueba que los datos locales permanecen intactos, envía una sugerencia, verifica el diagnóstico de errores y abre LUDEX sin conexión después de haberla cargado una vez. No publiques esta candidata como oficial hasta completar estas pruebas.
 
 ---
 
