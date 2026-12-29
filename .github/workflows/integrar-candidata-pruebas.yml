@@ -61,6 +61,8 @@ jobs:
               "accent setting": 'id="settings-accent"' in Path("index.html").read_text(encoding="utf-8"),
               "accent palette CSS": "accent-bronze" in Path("styles.css").read_text(encoding="utf-8"),
               "accent sync default": "accent: 'green'" in Path("sync.js").read_text(encoding="utf-8"),
+              "body log sanitation": "d.bodyLogs = arr(d.bodyLogs)" in Path("app.js").read_text(encoding="utf-8"),
+              "accent applied after sync": "applyAccent(db.accent, false)" in Path("app.js").read_text(encoding="utf-8"),
           }
           failed = [name for name, ok in checks.items() if not ok]
           if failed:
