@@ -173,16 +173,19 @@
       for (let attempt=0; attempt<5; attempt++) {
         const result = await account.syncRequest(merged,expected);
         if (result?.ok === true) {
-          writeBase(userId,result.revision,result.payload || merged);
           const latest = localData();
-          if (latest && equal(latest,local)) {
-            if (!equal(latest,result.payload)) {
-              applying = true;
-              try { window.LUDEX_APPLY_SYNC?.(result.payload); } finally { applying = false; }
-            }
-          } else {
+          if (latest && equal(latest,local) && !equal(latest,result.payload)) {
+            applying = true;
+            let applied = false;
+            try { applied = window.LUDEX_APPLY_SYNC?.(result.payload) !== false; }
+            finally { applying = false; }
+            if (!applied) throw new Error('No se pudo guardar la copia sincronizada en este dispositivo. Comprueba el espacio disponible.');
+          } else if (latest && !equal(latest,local)) {
             needsSync = true;
           }
+          writeBase(userId,result.revision,result.payload || merged);
+          retryDelay = 4000;
+          try { localStorage.setItem(OWNER_KEY,userId); } catch (_) {}
           setStatus('Sincronización automática al día · revisión ' + result.revision);
           return;
         }
@@ -192,12 +195,17 @@
           expected = Number(result.revision) || 0;
           base = { revision: expected, payload: remote };
           if (equal(merged,remote)) {
-            writeBase(userId,expected,remote);
             const latest = localData();
             if (latest && equal(latest,local) && !equal(latest,remote)) {
               applying = true;
-              try { window.LUDEX_APPLY_SYNC?.(remote); } finally { applying = false; }
+              let applied = false;
+              try { applied = window.LUDEX_APPLY_SYNC?.(remote) !== false; }
+              finally { applying = false; }
+              if (!applied) throw new Error('No se pudo guardar la copia sincronizada en este dispositivo. Comprueba el espacio disponible.');
             } else if (latest && !equal(latest,local)) needsSync = true;
+            writeBase(userId,expected,remote);
+            retryDelay = 4000;
+            try { localStorage.setItem(OWNER_KEY,userId); } catch (_) {}
             setStatus('Sincronización automática al día · revisión ' + expected);
             return;
           }
