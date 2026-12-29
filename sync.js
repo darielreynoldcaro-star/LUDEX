@@ -1,0 +1,195 @@
+/* LUDEX 0.9.4 · Motor de sincronización bidireccional offline-first. */
+(() => {
+  'use strict';
+  const BASE_PREFIX = 'ludex_sync_base_v1:';
+  const OWNER_KEY = 'ludex_sync_owner_v1';
+  const ENTITY_ARRAYS = new Set(['custom','routines','workouts','runs','prs','bodyLogs','suggestions']);
+  const MAX_BYTES = 4700000;
+  let userId = null, busy = false, timer = null, needsSync = false, applying = false;
+  const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  function stable(value) {
+    if (value === undefined) return 'undefined';
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}';
+  }
+  const equal = (a,b) => stable(a) === stable(b);
+  function snapshot(data) {
+    const out = clone(data || {});
+    delete out.active;
+    delete out.run;
+    delete out.lastSave;
+    return out;
+  }
+  function mergeArrayUnion(local, remote) {
+    const out = [], seen = new Set();
+    for (const item of [...(local || []), ...(remote || [])]) {
+      const k = stable(item);
+      if (!seen.has(k)) { seen.add(k); out.push(clone(item)); }
+    }
+    return out;
+  }
+  function mergeRecords(base, local, remote) {
+    const keyOf = item => item && (item.id ?? item.key) != null ? String(item.id ?? item.key) : stable(item);
+    const bm = new Map((Array.isArray(base)?base:[]).map(x => [keyOf(x),x]));
+    const lm = new Map((Array.isArray(local)?local:[]).map(x => [keyOf(x),x]));
+    const rm = new Map((Array.isArray(remote)?remote:[]).map(x => [keyOf(x),x]));
+    const order = [...new Set([...lm.keys(),...rm.keys(),...bm.keys()])];
+    const out = [];
+    for (const id of order) {
+      const value = mergeValue(bm.get(id),lm.get(id),rm.get(id),'');
+      if (value !== undefined) out.push(value);
+    }
+    return out;
+  }
+  function mergeValue(base, local, remote, key) {
+    if (equal(local,remote)) return clone(local);
+    if (equal(local,base)) return clone(remote);
+    if (equal(remote,base)) return clone(local);
+    if (local === undefined) return clone(remote);
+    if (remote === undefined) return clone(local);
+    if (Array.isArray(local) && Array.isArray(remote)) {
+      return ENTITY_ARRAYS.has(key) ? mergeRecords(Array.isArray(base)?base:[],local,remote) : mergeArrayUnion(local,remote);
+    }
+    if (isObject(local) && isObject(remote)) {
+      const out = {};
+      const keys = new Set([...Object.keys(isObject(base)?base:{}),...Object.keys(local),...Object.keys(remote)]);
+      for (const k of keys) {
+        const v = mergeValue(isObject(base)?base[k]:undefined,local[k],remote[k],k);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    // Ante un conflicto escalar simultáneo se conserva el valor local; no se descartan
+    // registros completos y el siguiente ciclo vuelve a comparar contra la revisión remota.
+    return clone(local);
+  }
+  function mergeData(base, local, remote) {
+    if (!isObject(remote)) return clone(local);
+    if (!isObject(local)) return clone(remote);
+    if (!isObject(base)) {
+      const out = clone(remote);
+      for (const [k,v] of Object.entries(local)) {
+        if (Array.isArray(v) && Array.isArray(out[k])) out[k] = ENTITY_ARRAYS.has(k) ? mergeRecords([],v,out[k]) : mergeArrayUnion(v,out[k]);
+        else if (isObject(v) && isObject(out[k])) out[k] = mergeValue(undefined,v,out[k],k);
+        else if (out[k] === undefined) out[k] = clone(v);
+        else out[k] = clone(v);
+      }
+      return out;
+    }
+    return mergeValue(base,local,remote,'');
+  }
+  function readBase(uid) {
+    try {
+      const value = JSON.parse(localStorage.getItem(BASE_PREFIX + uid) || 'null');
+      return value && Number.isInteger(value.revision) && isObject(value.payload) ? value : null;
+    } catch (_) { return null; }
+  }
+  function writeBase(uid, revision, payload) {
+    try { localStorage.setItem(BASE_PREFIX + uid, JSON.stringify({ revision, payload })); } catch (_) {}
+  }
+  function setStatus(message,bad=false) { window.LUDEX_ACCOUNT?.setSyncStatus(message,bad); }
+  function schedule(delay=1400) {
+    if (!userId || applying) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => syncNow(false),delay);
+  }
+  function localData() {
+    try {
+      const value = window.LUDEX_APP_DATA?.();
+      return isObject(value) ? snapshot(value) : null;
+    } catch (_) { return null; }
+  }
+  function ownerAllowed(uid) {
+    let owner = null;
+    try { owner = localStorage.getItem(OWNER_KEY); } catch (_) {}
+    if (owner && owner !== uid) {
+      setStatus('Este dispositivo ya está asociado a otra cuenta. Tus datos locales están intactos; vuelve a iniciar sesión con la cuenta vinculada.',true);
+      return false;
+    }
+    if (!owner) { try { localStorage.setItem(OWNER_KEY,uid); } catch (_) {} }
+    return true;
+  }
+  async function syncNow(manual=false) {
+    if (!userId) return;
+    if (busy) { needsSync = true; return; }
+    if (!navigator.onLine) { setStatus('Sin conexión. Tus cambios permanecen guardados y se sincronizarán al reconectarte.'); return; }
+    if (!ownerAllowed(userId)) return;
+    const account = window.LUDEX_ACCOUNT;
+    if (!account?.syncRequest) return;
+    let local = localData();
+    if (!local) { setStatus('Preparando los datos locales…'); return; }
+    const bytes = new TextEncoder().encode(JSON.stringify(local)).length;
+    if (bytes > MAX_BYTES) { setStatus('Los datos superan el límite de sincronización de 5 MB. Siguen guardados en este dispositivo.',true); return; }
+    busy = true; needsSync = false;
+    if (manual) setStatus('Sincronizando…');
+    let base = readBase(userId);
+    let expected = base?.revision ?? 0;
+    let merged = local;
+    try {
+      for (let attempt=0; attempt<5; attempt++) {
+        const result = await account.syncRequest(merged,expected);
+        if (result?.ok === true) {
+          writeBase(userId,result.revision,result.payload || merged);
+          const latest = localData();
+          if (latest && equal(latest,local)) {
+            if (!equal(latest,result.payload)) {
+              applying = true;
+              try { window.LUDEX_APPLY_SYNC?.(result.payload); } finally { applying = false; }
+            }
+          } else {
+            needsSync = true;
+          }
+          setStatus('Sincronización automática al día · revisión ' + result.revision);
+          return;
+        }
+        if (result?.conflict === true) {
+          const remote = isObject(result.payload) ? result.payload : {};
+          merged = mergeData(base?.payload || null,merged,remote);
+          expected = Number(result.revision) || 0;
+          base = { revision: expected, payload: remote };
+          if (equal(merged,remote)) {
+            writeBase(userId,expected,remote);
+            const latest = localData();
+            if (latest && equal(latest,local) && !equal(latest,remote)) {
+              applying = true;
+              try { window.LUDEX_APPLY_SYNC?.(remote); } finally { applying = false; }
+            } else if (latest && !equal(latest,local)) needsSync = true;
+            setStatus('Sincronización automática al día · revisión ' + expected);
+            return;
+          }
+          continue;
+        }
+        throw new Error('El servidor devolvió una respuesta de sincronización no válida.');
+      }
+      throw new Error('Hay cambios simultáneos en varios dispositivos. Se reintentará automáticamente.');
+    } catch (e) {
+      setStatus((navigator.onLine ? 'No se pudo sincronizar: ' : 'Sin conexión. ') + (e.message || 'Se reintentará automáticamente.'),true);
+      if (manual && navigator.onLine) schedule(5000);
+    } finally {
+      busy = false;
+      if (needsSync) schedule(250);
+    }
+  }
+  function start(uid) {
+    if (!uid) return stop();
+    if (userId === uid) { schedule(300); return; }
+    userId = uid;
+    clearTimeout(timer);
+    setStatus('Conectando con tu cuenta…');
+    schedule(200);
+  }
+  function stop() {
+    clearTimeout(timer); timer = null; userId = null; needsSync = false;
+  }
+  function onLocalSave(data) {
+    if (!userId || applying) return;
+    if (busy) needsSync = true;
+    schedule();
+  }
+  window.LUDEX_SYNC = { start, stop, onLocalSave, syncNow };
+  window.addEventListener('online',() => schedule(100));
+  window.addEventListener('focus',() => schedule(100));
+  document.addEventListener('visibilitychange',() => { if (!document.hidden) schedule(100); });
+})();
