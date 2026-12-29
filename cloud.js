@@ -111,7 +111,13 @@
         if (response.status >= 500 && !target.includes('/rest/v1/errores')) report('respuesta_servidor', 'HTTP ' + response.status + ' en ' + target, '');
         return response;
       } catch (error) {
-        if (!target.includes('/rest/v1/errores')) report('fallo_red', error && error.message || 'Fallo de red en solicitud', error && error.stack || '');
+        if (!target.includes('/rest/v1/errores')) {
+          let endpoint = target;
+          try { const parsed = new URL(target, location.href); endpoint = parsed.host + parsed.pathname; } catch (_) { endpoint = target.split('?')[0].split('#')[0]; }
+          const method = String(args[1]?.method || 'GET').toUpperCase().slice(0,10);
+          const detail = (error && error.message || 'Fallo de red en solicitud') + ' · ' + method + ' ' + endpoint;
+          report('fallo_red', detail, error && error.stack || '');
+        }
         throw error;
       }
     };
