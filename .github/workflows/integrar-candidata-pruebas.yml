@@ -55,6 +55,9 @@ jobs:
                   if info.is_dir():
                       continue
                   target = Path(info.filename)
+                  # Estos archivos se mantienen como extensiones de la candidata en pruebas.
+                  if target.as_posix() in {"admin.html", "LUDEX_SUPABASE_MIGRATION_0.9.4_ADMIN_STATS.sql"}:
+                      continue
                   target.parent.mkdir(parents=True, exist_ok=True)
                   with z.open(info) as src, target.open("wb") as dst:
                       shutil.copyfileobj(src, dst)
