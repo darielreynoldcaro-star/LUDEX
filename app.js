@@ -158,8 +158,20 @@ window.LUDEX_APPLY_SYNC = (incoming) => {
   if (currentView) go(currentView, true);
   return true;
 };
+function ensureSyncIds() {
+  (db.routines || []).forEach((routine) => {
+    if (!routine.id) routine.id = "r" + Date.now() + Math.random().toString(36).slice(2,7);
+    (routine.items || []).forEach((item,index) => { if (!item.id) item.id = routine.id + "-i" + index; });
+  });
+  (db.workouts || []).forEach((workout) => {
+    if (!workout.id) workout.id = "w" + Date.now() + Math.random().toString(36).slice(2,7);
+    (workout.sets || []).forEach((set,index) => { if (!set.id) set.id = workout.id + "-s" + index; });
+  });
+  (db.bodyLogs || []).forEach((entry,index) => { if (!entry.id) entry.id = String(entry.date || "body") + "-b" + index; });
+}
 function save() {
   try {
+    ensureSyncIds();
     db.lastSave = Date.now();
     localStorage.setItem(KEY, JSON.stringify(db));
     try { window.LUDEX_SYNC?.onLocalSave(db); } catch (_) {}
