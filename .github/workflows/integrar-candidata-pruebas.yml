@@ -63,6 +63,10 @@ jobs:
               "accent sync default": "accent: 'green'" in Path("sync.js").read_text(encoding="utf-8"),
               "body log sanitation": "d.bodyLogs = arr(d.bodyLogs)" in Path("app.js").read_text(encoding="utf-8"),
               "accent applied after sync": "applyAccent(db.accent, false)" in Path("app.js").read_text(encoding="utf-8"),
+              "refresh coalescing": "let refreshPromise = null" in Path("account.js").read_text(encoding="utf-8"),
+              "refresh only after 401": "error.status !== 401" in Path("account.js").read_text(encoding="utf-8"),
+              "transient refresh preservation": "error.status === 400 || error.status === 401" in Path("account.js").read_text(encoding="utf-8"),
+              "expiry-aware refresh": "expiresAt <= Date.now() + 60000" in Path("account.js").read_text(encoding="utf-8"),
           }
           failed = [name for name, ok in checks.items() if not ok]
           if failed:
