@@ -21,7 +21,7 @@
     if (!user) throw new Error('Inicia sesión para acceder al Mercado.');
     const q = encodeURIComponent;
     const [publicRows, ownRows, wallets, ledgerRows, bought] = await Promise.all([
-      api('/rest/v1/ludex_market_listings?select=id,seller_id,seller_name,title,description,category,difficulty,duration_weeks,price_credits,sales_count,created_at&status=eq.published&order=sales_count.desc,created_at.desc&limit=100'),
+      api('/rest/v1/ludex_market_listings?select=id,seller_id,seller_name,title,description,category,difficulty,duration_weeks,exercise_count,price_credits,sales_count,created_at&status=eq.published&order=sales_count.desc,created_at.desc&limit=100'),
       api('/rest/v1/ludex_market_listings?select=id,title,category,difficulty,duration_weeks,price_credits,status,sales_count,created_at&seller_id=eq.' + q(user.id) + '&order=created_at.desc&limit=100'),
       api('/rest/v1/ludex_wallets?select=balance_credits,earnings_available,earnings_pending&user_id=eq.' + q(user.id)),
       api('/rest/v1/ludex_wallet_ledger?select=id,kind,delta_balance,delta_available,delta_pending,note,created_at&order=created_at.desc&limit=8'),
@@ -41,6 +41,11 @@
   }
   function shell() {
     const cats = ['Todas',...new Set(listings.map(x => x.category).filter(Boolean))].sort((a,b) => a === 'Todas' ? -1 : a.localeCompare(b,'es'));
+    const creatorTools = ['creator','admin'].includes(profile?.role)
+      ? `<article class="panel"><h3>Mis publicaciones</h3><p class="muted">Administra la visibilidad de tus rutinas y consulta las ventas.</p><div id="market-mine"></div>
+        <details class="market-publish"><summary>＋ Publicar una rutina</summary><form id="market-publish-form" class="form"><label>Rutina de mi biblioteca<select name="routine_id" required><option value="">Selecciona una rutina</option>${(window.LUDEX_APP_DATA?.()?.routines||[]).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('')}</select></label><label>Título comercial<input name="title" maxlength="80" required placeholder="Ej. Fuerza e hipertrofia · 8 semanas"></label><label>Descripción<textarea name="description" maxlength="1200" rows="3" placeholder="Explica para quién es el programa y qué resultados busca."></textarea></label><div class="two-col"><label>Categoría<select name="category"><option>Fuerza</option><option>Hipertrofia</option><option>Pérdida de grasa</option><option>Resistencia</option><option>Principiantes</option><option>Movilidad</option><option>General</option></select></label><label>Nivel<select name="difficulty"><option>Principiante</option><option selected>Intermedio</option><option>Avanzado</option></select></label><label>Duración (semanas)<input name="duration_weeks" type="number" min="1" max="52" value="4" required></label><label>Precio (CUP)<input name="price_credits" type="number" min="0" max="100000" value="0" required><small>0 = gratuita</small></label></div><button class="primary" type="submit">Publicar en el Mercado</button></form></details>
+      </article>`
+      : `<article class="panel market-gate"><h3>¿Quieres compartir tus rutinas?</h3><p class="muted">Activa el perfil de creador para publicar programas gratuitos o de pago y recibir el 80% de cada venta.</p><button class="secondary" data-market="become-creator">Activar perfil de creador</button></article>`;
     root.innerHTML = `
       <div class="market-head"><div><p class="eyebrow">LUDEX · ARENA DE CREADORES</p><h2>Mercado de rutinas</h2><p class="muted">Descubre programas creados por la comunidad.</p></div><div class="market-wallet"><small>MI SALDO</small><strong>${money(wallet?.balance_credits)}</strong><span>Ganancias disponibles: ${money(wallet?.earnings_available)}</span><span>En retiro: ${money(wallet?.earnings_pending)}</span></div></div>
       <p id="market-message" class="muted" aria-live="polite">${esc(message)}</p>
@@ -53,9 +58,7 @@
           <form id="market-withdraw-form" class="form"><h4>Retirar ganancias</h4><p class="muted">Mínimo 50 CUP. El saldo se reserva mientras administración procesa la transferencia.</p><label>Importe (CUP)<input name="amount" type="number" min="50" max="100000" step="1" required></label><label>Banco<select name="bank"><option>BANDEC</option><option>BPA</option><option>BANMET</option><option>Otro</option></select></label><label>Titular de la cuenta<input name="account_name" maxlength="120" required></label><label>Número de cuenta<input name="account_number" maxlength="40" required></label><button class="secondary" type="submit">Solicitar retiro</button></form>
         </div>
       </article>
-      <article class="panel"><h3>Mis publicaciones</h3><p class="muted">Administra la visibilidad de tus rutinas y consulta las ventas.</p><div id="market-mine"></div>
-        <details class="market-publish"><summary>＋ Publicar una rutina</summary><form id="market-publish-form" class="form"><label>Rutina de mi biblioteca<select name="routine_id" required><option value="">Selecciona una rutina</option>${(window.LUDEX_APP_DATA?.()?.routines||[]).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('')}</select></label><label>Título comercial<input name="title" maxlength="80" required placeholder="Ej. Fuerza e hipertrofia · 8 semanas"></label><label>Descripción<textarea name="description" maxlength="1200" rows="3" placeholder="Explica para quién es el programa y qué resultados busca."></textarea></label><div class="two-col"><label>Categoría<select name="category"><option>Fuerza</option><option>Hipertrofia</option><option>Pérdida de grasa</option><option>Resistencia</option><option>Principiantes</option><option>Movilidad</option><option>General</option></select></label><label>Nivel<select name="difficulty"><option>Principiante</option><option selected>Intermedio</option><option>Avanzado</option></select></label><label>Duración (semanas)<input name="duration_weeks" type="number" min="1" max="52" value="4" required></label><label>Precio (CUP)<input name="price_credits" type="number" min="0" max="100000" value="0" required><small>0 = gratuita</small></label></div><button class="primary" type="submit">Publicar en el Mercado</button></form></details>
-      </article>
+      ${creatorTools}
       <article class="panel"><h3>Movimientos recientes</h3><div id="market-ledger"></div></article>`;
     renderListings();
     renderMine();
@@ -71,7 +74,7 @@
       <article class="market-card">
         <div class="market-card-top"><span class="tag">${esc(x.category)}</span><span class="market-level">${esc(x.difficulty)} · ${x.duration_weeks} sem.</span></div>
         <h3>${esc(x.title)}</h3><p>${esc(x.description || 'Programa de entrenamiento creado por la comunidad.')}</p>
-        <div class="market-meta"><span>Por <b>${esc(x.seller_name)}</b></span><span>${Number(x.sales_count||0)} ventas</span></div>
+        <div class="market-meta"><span>Por <b>${esc(x.seller_name)}</b></span><span>${Number(x.exercise_count||0)} ejercicios · ${Number(x.sales_count||0)} ventas</span></div>
         <div class="market-card-bottom"><strong>${Number(x.price_credits)===0?'Gratis':money(x.price_credits)}</strong>${x.seller_id===A().currentUser()?.id?'<span class="muted">Tu publicación</span>':'<button class="primary" data-market="buy" data-id="${x.id}">${Number(x.price_credits)===0?'Obtener gratis':'Comprar'}</button>'}</div>
       </article>`).join('') : '<div class="empty">No encontramos rutinas con esos filtros. Prueba otra búsqueda o vuelve más tarde.</div>';
   }
@@ -177,7 +180,6 @@
       if(!user){showSignIn();return;}
       profile=await A().getProfile();
       if(!profile){root.innerHTML='<div class="empty">Tu perfil todavía se está creando. Espera unos segundos y vuelve a abrir el Mercado.</div>';return;}
-      if(!['creator','admin'].includes(profile.role)){showCreatorGate();return;}
       await loadData(); shell();
     } catch(err) {
       root.innerHTML='<article class="panel"><h3>No se pudo cargar el Mercado</h3><p class="muted">'+esc(err.message||'Error de conexión')+'</p><button class="secondary" data-market="retry">Reintentar</button></article>';
