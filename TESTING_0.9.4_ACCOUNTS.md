@@ -1,31 +1,32 @@
-# LUDEX 0.9.4 — rama de pruebas de cuentas
+# LUDEX 0.9.4 — rama de pruebas de cuentas y sincronización
 
 Rama: `test/ludex-0.9.4-accounts`
 
 ## Estado de integración
+Esta rama contiene el candidato web/PWA y se despliega únicamente en LUDEX-TEST. No modifica ni publica la versión oficial.
 
-Esta rama se reserva para integrar y probar el candidato 0.9.4. No se publica en GitHub Pages y no modifica `main`.
-
-Las migraciones de Supabase ya aplicadas al proyecto de pruebas son:
-
-- `ludex_092_diagnostics_permissions`
-- `ludex_094_accounts_profiles_local_import`
-
-## Funciones incluidas en el candidato local
-
+## Funciones incluidas
 - Registro, inicio y cierre de sesión con Supabase Auth.
-- Perfil con roles user, creator y admin.
-- Solicitud de rol de creador.
-- Importación idempotente de datos locales a `ludex_user_data`, sin borrar la copia local.
-- Políticas RLS para aislar perfiles y copias de datos por usuario.
+- Perfiles con roles user, creator y admin; permisos administrativos verificados en el servidor.
+- Copia manual local→cuenta y sincronización automática bidireccional.
+- Fusión por registro, control de revisiones y conservación de datos locales.
+- Historial de hasta 10 revisiones anteriores en la nube y restauración segura.
+- Diagnóstico interno de errores reales, sin telemetría rutinaria.
+- Funcionamiento local offline-first.
 
-## Pendiente antes de probar en navegador
+## Pruebas pendientes de usuario
+1. Iniciar sesión en un dispositivo y esperar el estado «Sincronización automática al día».
+2. Crear o modificar una rutina y comprobar que aparece en la cuenta desde otro dispositivo.
+3. Registrar un entrenamiento desde el segundo dispositivo y comprobar que vuelve al primero sin duplicados.
+4. Modificar datos en ambos dispositivos y comprobar que se conservan los cambios independientes.
+5. Abrir Configuración → Cuenta LUDEX → «Ver versiones guardadas», restaurar una revisión anterior y comprobar que los datos actuales aparecen también como una revisión recuperable.
+6. Desconectar Internet, guardar cambios y comprobar que se sincronizan al reconectar.
+7. Confirmar que entrenamientos y rutinas locales siguen disponibles sin conexión.
 
-El ZIP candidato completo `LUDEX_v094_CANDIDATA_CUENTAS.zip` todavía debe integrarse como archivos fuente en esta rama. No se debe tratar esta rama como una compilación web funcional hasta completar esa integración y verificar los recursos estáticos.
+Las pruebas automáticas del workflow validan sintaxis, recursos requeridos y estructura del despliegue; no sustituyen las pruebas reales con dos dispositivos.
 
 ## Seguridad y alcance
-
-- No subir claves service_role al cliente ni al repositorio.
-- No publicar ni desplegar esta rama.
-- No implementar pagos, billetera ni Marketplace en esta etapa.
-- Probar primero registro, sesión, perfil, rol y migración de rutinas; verificar que la copia local permanezca intacta.
+- Nunca subir claves service_role ni claves secretas al cliente o al repositorio.
+- Mantener RLS y permisos de RPC; las funciones de historial no son accesibles de forma anónima.
+- No implementar marketplace, cartera, pagos ni retiros en esta etapa.
+- No borrar datos locales ni sobrescribir la versión oficial.
