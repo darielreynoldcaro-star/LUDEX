@@ -5,7 +5,7 @@
   const OWNER_KEY = 'ludex_sync_owner_v1';
   const ENTITY_ARRAYS = new Set(['custom','routines','workouts','runs','prs','bodyLogs','suggestions']);
   const MAX_BYTES = 4700000;
-  let userId = null, busy = false, timer = null, needsSync = false, applying = false;
+  let userId = null, busy = false, timer = null, needsSync = false, applying = false, retryDelay = 4000;
   const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
   function stable(value) {
@@ -30,6 +30,21 @@
     }
     return out;
   }
+  function mergeSetArray(base, local, remote) {
+    const b = Array.isArray(base) ? base : [];
+    const l = Array.isArray(local) ? local : [];
+    const r = Array.isArray(remote) ? remote : [];
+    if (!Array.isArray(base)) return mergeArrayUnion(l,r);
+    const key = value => stable(value);
+    const bm = new Set(b.map(key)), lm = new Set(l.map(key)), rm = new Set(r.map(key));
+    const order = [...new Map([...l,...r,...b].map(v => [key(v),v])).values()];
+    return order.filter(value => {
+      const k = key(value), inBase = bm.has(k), inLocal = lm.has(k), inRemote = rm.has(k);
+      if (inLocal === inBase) return inRemote;
+      if (inRemote === inBase) return inLocal;
+      return inLocal;
+    }).map(clone);
+  }
   function mergeRecords(base, local, remote) {
     const keyOf = item => item && (item.id ?? item.key) != null ? String(item.id ?? item.key) : stable(item);
     const bm = new Map((Array.isArray(base)?base:[]).map(x => [keyOf(x),x]));
@@ -50,7 +65,7 @@
     if (local === undefined) return clone(remote);
     if (remote === undefined) return clone(local);
     if (Array.isArray(local) && Array.isArray(remote)) {
-      return ENTITY_ARRAYS.has(key) ? mergeRecords(Array.isArray(base)?base:[],local,remote) : mergeArrayUnion(local,remote);
+      return ENTITY_ARRAYS.has(key) ? mergeRecords(Array.isArray(base)?base:[],local,remote) : mergeSetArray(base,local,remote);
     }
     if (isObject(local) && isObject(remote)) {
       const out = {};
@@ -166,7 +181,7 @@
       throw new Error('Hay cambios simultáneos en varios dispositivos. Se reintentará automáticamente.');
     } catch (e) {
       setStatus((navigator.onLine ? 'No se pudo sincronizar: ' : 'Sin conexión. ') + (e.message || 'Se reintentará automáticamente.'),true);
-      if (manual && navigator.onLine) schedule(5000);
+      if (navigator.onLine) { schedule(retryDelay); retryDelay = Math.min(retryDelay * 2, 60000); }
     } finally {
       busy = false;
       if (needsSync) schedule(250);
