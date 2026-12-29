@@ -1,4 +1,4 @@
-name: Integrar candidata LUDEX 0.9.4 en pruebas
+name: Validar candidata LUDEX 0.9.4 en pruebas
 
 on:
   push:
@@ -7,12 +7,13 @@ on:
     paths:
       - 'LUDEX_v094_CANDIDATA_CUENTAS.zip'
       - '.github/workflows/integrar-candidata-pruebas.yml'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  integrar:
+  validar:
     if: github.ref == 'refs/heads/test/ludex-0.9.4-accounts'
     runs-on: ubuntu-latest
     steps:
@@ -20,16 +21,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: test/ludex-0.9.4-accounts
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verificar y extraer candidata 0.9.4
-        shell: bash
+      - name: Validar estructura del ZIP original sin sobrescribir el código integrado
         run: |
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          import re
-          import shutil
 
           archive = Path("LUDEX_v094_CANDIDATA_CUENTAS.zip")
           if not archive.is_file():
@@ -54,70 +51,32 @@ jobs:
               if missing:
                   raise SystemExit("Faltan archivos requeridos: " + ", ".join(sorted(missing)))
 
-              for info in z.infolist():
-                  if info.is_dir():
-                      continue
-                  target = Path(info.filename)
-                  if target.as_posix() in {"admin.html", "LUDEX_SUPABASE_MIGRATION_0.9.4_ADMIN_STATS.sql"}:
-                      continue
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  with z.open(info) as src, target.open("wb") as dst:
-                      shutil.copyfileobj(src, dst)
-
-          # La sincronización bidireccional se añadió después de crear el ZIP original.
-          # Conserva el motor ya integrado en la rama y vuelve a enlazarlo si el ZIP
-          # anterior reemplaza index.html o service-worker.js.
-          if not Path("sync.js").is_file():
-              raise SystemExit("Falta sync.js: no se puede integrar la candidata sin el motor de sincronización.")
-
-          index_path = Path("index.html")
-          html = index_path.read_text(encoding="utf-8")
-          script = '<script src="sync.js"></script>'
-          if script not in html:
-              anchor = '<script src="account.js"></script>'
-              if anchor not in html:
-                  raise SystemExit("No se encontró el punto de carga de account.js en index.html.")
-              html = html.replace(anchor, anchor + "\n    " + script, 1)
-          html = html.replace(r'\\n    <script src="sync.js"></script>', "\n    " + script)
-          index_path.write_text(html, encoding="utf-8")
-
-          sw_path = Path("service-worker.js")
-          sw = sw_path.read_text(encoding="utf-8")
-          if '"./sync.js"' not in sw:
-              anchor = '"./account.js",'
-              if anchor not in sw:
-                  raise SystemExit("No se encontró account.js en la caché crítica del Service Worker.")
-              sw = sw.replace(anchor, anchor + ' "./sync.js",', 1)
-          sw = re.sub(
-              r'const CACHE_NAME = "[^"]+";',
-              'const CACHE_NAME = "ludex-shell-v094-sync5";',
-              sw,
-              count=1
-          )
-          sw_path.write_text(sw, encoding="utf-8")
-
-          print("Candidata integrada con motor bidireccional y caché offline completa.")
+          checks = {
+              "sync.js": Path("sync.js").is_file(),
+              "account bridge": "window.LUDEX_APP_DATA" in Path("app.js").read_text(encoding="utf-8"),
+              "sync apply bridge": "window.LUDEX_APPLY_SYNC" in Path("app.js").read_text(encoding="utf-8"),
+              "save sync hook": "LUDEX_SYNC?.onLocalSave" in Path("app.js").read_text(encoding="utf-8"),
+              "sync script": '<script src="sync.js"></script>' in Path("index.html").read_text(encoding="utf-8"),
+              "offline sync cache": '"./sync.js"' in Path("service-worker.js").read_text(encoding="utf-8"),
+              "accent setting": 'id="settings-accent"' in Path("index.html").read_text(encoding="utf-8"),
+              "accent palette CSS": "accent-bronze" in Path("styles.css").read_text(encoding="utf-8"),
+              "accent sync default": "accent: 'green'" in Path("sync.js").read_text(encoding="utf-8"),
+          }
+          failed = [name for name, ok in checks.items() if not ok]
+          if failed:
+              raise SystemExit("Faltan integraciones en la rama: " + ", ".join(failed))
+          print("Estructura e integraciones de LUDEX 0.9.4 verificadas.")
           PY
 
-      - name: Validar sintaxis JavaScript y carga del motor de sincronización
+      - name: Validar sintaxis JavaScript
         run: |
           node --check app.js
           node --check account.js
           node --check cloud.js
           node --check sync.js
           node --check service-worker.js
-          test -s sync.js
-          grep -q '<script src="sync.js"></script>' index.html
-          grep -q '"./sync.js"' service-worker.js
 
-      - name: Guardar integración en la rama de pruebas
+      - name: Verificar que main permanece separado
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No hay cambios que guardar."
-          else
-            git commit -m "Integrar LUDEX 0.9.4 en rama de pruebas"
-            git push origin HEAD:test/ludex-0.9.4-accounts
-          fi
+          test "$(git branch --show-current)" = "test/ludex-0.9.4-accounts"
+          echo "Validación completada en la rama de pruebas; no se modifica main."
