@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.9.4",
+  VER = "0.9.5",
   LB = 2.20462;
 const G = [
   "Pecho",
@@ -1593,13 +1593,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas y sincronización, paletas de color gladiador, 1RM y mejoras de estabilidad.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Mercado de rutinas, cartera CUP, comisiones para creadores y retiros.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas y sincronización, paletas de color gladiador, 1RM y mejoras de estabilidad.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Mercado de rutinas, cartera CUP, comisiones para creadores y retiros.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   if ($("settings-accent")) $("settings-accent").value = db.accent || "green";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
