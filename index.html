@@ -29,6 +29,7 @@
       </div>
     </header>
     <main>
+      <div id="health-banner" class="banner" hidden role="status"><span id="hb-t"></span><button id="hb-x" type="button" aria-label="Cerrar aviso">✕</button></div>
       <section id="home" class="view active">
         <div class="home-heading"><div><p class="eyebrow">ARENA · TU RENDIMIENTO</p><h1 id="greet">Hola</h1><p class="muted" id="today-date"></p></div><div class="home-crest" aria-hidden="true"><img src="assets/logo/helmet-mark.png" alt="" /></div></div>
         <article class="panel motivation-card" id="motivation-card"></article>
@@ -391,7 +392,9 @@
       <section id="settings" class="view">
         <p class="eyebrow">LUDEX · PREFERENCIAS</p>
         <h1>Configuración</h1>
-        <article class="panel form">
+        <article class="panel form" id="account-panel"><h2>Cuenta LUDEX</h2><p class="muted">Entrena sin conexión como siempre. La cuenta permite conservar una copia de tus datos y, más adelante, usar la tienda y las funciones conectadas.</p><div id="account-state"></div><p id="account-feedback" class="muted" aria-live="polite"></p></article>
+        <article class="panel form" id="health"><h2>Estado de guardado</h2><p id="health-sum" class="muted"></p><div class="row"><button id="health-test" class="secondary" type="button">Probar guardado</button><button id="health-copy" class="secondary" type="button">Copiar informe</button></div><div id="health-bak" hidden><p id="health-bak-t" class="muted"></p><button id="health-restore" class="secondary" type="button">Restaurar copia automática</button></div></article>
+<article class="panel form">
           <h2>Apariencia</h2>
           <p class="muted">Elige la apariencia de LUDEX.</p><button id="settings-theme-toggle" class="secondary" type="button">Cambiar a tema claro</button>
           <h2>Unidades</h2>
@@ -413,7 +416,7 @@
           <button id="install-button" class="secondary" hidden>Instalar LUDEX</button>
         </article>
         <article class="panel form">
-          <div class="suggestion-box"><h3>💬 Ayúdanos a mejorar LUDEX</h3><p class="muted">Envía ideas, errores o solicita nuevas funciones.</p><form id="suggestion-form" class="form"><select id="suggestion-type" aria-label="Tipo de sugerencia"><option>Idea para una función</option><option>Nuevo ejercicio</option><option>Problema o error</option><option>Mejora visual</option><option>Integración con dispositivo</option></select><textarea id="suggestion-text" rows="3" maxlength="1000" required placeholder="Cuéntanos qué te gustaría ver en LUDEX…"></textarea><button class="primary" type="submit">Enviar sugerencia</button></form><p id="suggestion-feedback" class="muted" aria-live="polite"></p></div>
+          <div class="suggestion-box"><h3>💬 Ayúdanos a mejorar LUDEX</h3><p class="muted">Envía ideas, errores o solicita nuevas funciones.</p><form id="suggestion-form" class="form"><select id="suggestion-type" aria-label="Tipo de sugerencia"><option>Idea para una función</option><option>Nuevo ejercicio</option><option>Problema o error</option><option>Mejora visual</option><option>Integración con dispositivo</option></select><input id="suggestion-contact" maxlength="120" autocomplete="off" placeholder="Opcional: tu WhatsApp o correo, si quieres respuesta" aria-label="Contacto opcional"><textarea id="suggestion-text" rows="3" maxlength="1000" required placeholder="Cuéntanos qué te gustaría ver en LUDEX…"></textarea><button class="primary" type="submit">Enviar sugerencia</button></form><p id="suggestion-feedback" class="muted" aria-live="polite"></p><label class="check-row"><input type="checkbox" id="an-opt"> Compartir estadísticas de uso anónimas</label><p class="muted"><small>Solo se envía un identificador anónimo del dispositivo, la versión y qué funciones usas (por ejemplo, «entrenamiento terminado»). Nunca tus ejercicios, pesos ni datos personales.</small></p></div>
         </article>
       </section>
     </main>
@@ -451,6 +454,9 @@
       </button>
     </nav>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="config.js"></script>
+    <script src="cloud.js"></script>
+    <script src="account.js"></script>
     <script src="data.js"></script>
     <script src="app.js"></script>
   </body>

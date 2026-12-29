@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.8.1",
+  VER = "0.9.4",
   LB = 2.20462;
 const G = [
   "Pecho",
@@ -105,6 +105,7 @@ function sanitize(d) {
   d.routines = arr(d.routines).filter((r) => r.id).map((r) => ({ ...r, id: sid(r.id), name: String(r.name ?? "Rutina").slice(0, 120), items: arr(r.items).filter((i) => i.ex).map((i) => ({ ...i, ex: sid(i.ex), sets: num(i.sets) || 1, reps: num(i.reps), w: num(i.w), rest: num(i.rest) })) }));
   d.runs = arr(d.runs).map((x) => ({ ...x, id: sid(x.id), date: day(x.date), km: num(x.km), duration: num(x.duration) }));
   d.prs = arr(d.prs).filter((x) => x.name && num(x.w) > 0).map((x) => ({ ...x, id: sid(x.id), key: sid(x.key), w: num(x.w), r: num(x.r) || 1, date: day(x.date) }));
+  d.analytics = d.analytics === 0 ? 0 : 1;
   d.units = d.units === "lb" ? "lb" : "kg";
   if (typeof d.theme !== "string" || !/^[a-z]{1,12}$/.test(d.theme)) d.theme = "dark";
   if (!obj(d.profile)) d.profile = {};
@@ -146,10 +147,12 @@ let db = load(),
   unl = 0;
 function save() {
   try {
+    db.lastSave = Date.now();
     localStorage.setItem(KEY, JSON.stringify(db));
     return 1;
   } catch (e) {
-    toast("No se pudo guardar: almacenamiento lleno. Exporta una copia.");
+    toast("No se pudo guardar en este navegador. Mira el aviso rojo de arriba.");
+    try { healthBanner(); } catch (_) {}
     return 0;
   }
 }
@@ -420,7 +423,7 @@ $("week-plan").onchange = (e) => {
   if (e.target.value) db.plan[d] = e.target.value;
   else delete db.plan[d];
   save();
-  toast("Semana actualizada");
+  track("plan_saved"); toast("Semana actualizada");
 };
 $("today-training").onclick = (e) => {
   if (e.target.closest('[data-a="planned-start"]')) {
@@ -697,7 +700,7 @@ $("save-routine").onclick = () => {
     draft = null;
     renderBuilder();
     renderRoutines();
-    toast("Rutina guardada");
+    track("routine_saved"); toast("Rutina guardada");
   }
 };
 $("cancel-routine").onclick = () => {
@@ -934,8 +937,10 @@ $("live-items").addEventListener("click", (e) => {
   const it = db.active.items[+a.dataset.i],
     act = b.dataset.act;
   if (act === "ck") {
-    if (!started(db.active))
-      return toast("Pulsa «Iniciar entrenamiento» primero");
+    if (!started(db.active)) {
+      if (!confirm("Aún no has iniciado el entrenamiento. ¿Iniciarlo ahora y marcar esta serie?")) return;
+      $("begin").onclick();
+    }
     const r = it.rows[+b.dataset.j];
     r.done = r.done ? 0 : 1;
     if (r.done) startRest(it.rest);
@@ -986,40 +991,39 @@ $("pause-session").onclick = () => {
   renderTrain();
 };
 $("finish-session").onclick = () => {
-  const a = db.active,
-    sets = [];
-  a.items.forEach((it) => {
-    const e = ex(it.ex) || { name: "?" };
-    it.rows
-      .filter((r) => r.done)
-      .forEach((r, k) =>
-        sets.push({
-          exerciseId: it.ex,
-          exercise: e.name,
-          weight: r.w,
-          reps: r.r,
-          number: k + 1,
-        }),
-      );
-  });
-  if (!sets.length) return toast("Marca al menos una serie con ✓");
+  const a = db.active;
+  const collect = (all) => {
+    const out = [];
+    a.items.forEach((it) => {
+      const e = ex(it.ex) || { name: "?" };
+      it.rows.filter((r) => all || r.done).forEach((r, k) => out.push({ exerciseId: it.ex, exercise: e.name, weight: r.w, reps: r.r, number: k + 1 }));
+    });
+    return out;
+  };
+  let sets = collect(false);
+  if (!sets.length) {
+    if (!confirm("No marcaste ninguna serie con ✓. ¿Quieres guardar todas las series con los valores que ves?")) return;
+    sets = collect(true);
+    if (!sets.length) return alert("Añade al menos una serie para guardar el entrenamiento.");
+  }
   const prNew = newPRs(sets);
-  db.workouts.push({
-    id: "w" + Date.now(),
-    name: a.name.trim() || "Entrenamiento",
-    date: new Date().toISOString(),
-    duration: timer(a),
-    prs: prNew,
-    sets,
-    notes: a.notes.trim(),
-  });
+  const w = { id: "w" + Date.now(), name: a.name.trim() || "Entrenamiento", date: new Date().toISOString(), duration: timer(a), prs: prNew, sets, notes: a.notes.trim() };
+  db.workouts.push(w);
   db.active = null;
+  if (!save()) {
+    db.workouts.pop();
+    db.active = a;
+    renderTrain();
+    alert("No se pudo guardar el entrenamiento en este navegador, así que NO se ha perdido: tu sesión sigue abierta.\n\nPrueba esto: abre LUDEX en Safari o Chrome (no dentro de WhatsApp ni en modo privado) y vuelve a pulsar Finalizar.\nSi sigue igual: Ajustes → Estado de guardado → Copiar informe.");
+    return;
+  }
+  try { const snap = JSON.stringify({ t: Date.now(), v: VER, db: { ...db, active: null, run: null } }); if (snap.length < 1200000) localStorage.setItem("ludex_bak", snap); } catch (_) {}
   restEnd = 0;
   $("rest-panel").hidden = true;
-  save();
   if (prNew.length && "Notification" in window && Notification.permission === "granted") { try { new Notification("¡Nuevo récord en LUDEX!", { body: prNew.join(" · "), icon: "./icons/icon-192-v2.png" }); } catch (_) {} }
   unwake();
-  toast(prNew.length ? (prNew.length === 1 ? "Nuevo récord: " + prNew[0] : "Nuevos récords: " + prNew.length) : "Entrenamiento guardado");
+  track("workout_done");
+  toast(prNew.length ? (prNew.length === 1 ? "Nuevo récord: " + prNew[0] : "Nuevos récords: " + prNew.length) : "Entrenamiento guardado · " + sets.length + " series");
   go("progress");
 };
 $("discard-session").onclick = () => {
@@ -1190,7 +1194,7 @@ $("save-run").onclick = () => {
   $("run-km").value = "";
   $("run-notes").value = "";
   renderRun();
-  toast("Carrera guardada · " + pace(d, km));
+  track("run_done"); toast("Carrera guardada · " + pace(d, km));
 };
 $("discard-run").onclick = () => {
   if (!confirm("¿Descartar esta carrera?")) return;
@@ -1341,6 +1345,9 @@ function paintUnits() {
   document.querySelectorAll(".unit-toggle [data-u]").forEach((b) => b.classList.toggle("on", b.dataset.u === U()));
   const l = $("pr-wl");
   if (l) l.textContent = "Peso (" + U() + ")";
+  const ao = $("an-opt");
+  if (ao) ao.checked = db.analytics !== 0;
+  if ($("health") && document.querySelector("#settings.active")) renderHealth();
 }
 function setUnits(u) {
   db.units = u;
@@ -1623,15 +1630,20 @@ $("pf-photo").onchange = (e) => {
   im.src = URL.createObjectURL(f);
   e.target.value = "";
 };
-$("suggestion-form").onsubmit = (e) => {
+$("suggestion-form").onsubmit = async (e) => {
   e.preventDefault();
-  const message = $("suggestion-text").value.trim();
-  if (!message) return;
+  const text = $("suggestion-text").value.trim();
+  if (!text) return;
+  const label = $("suggestion-type").value, contact = ($("suggestion-contact").value || "").trim();
+  const kind = /error/i.test(label) ? "error" : /integraci/i.test(label) ? "otro" : "idea";
   db.suggestions = db.suggestions || [];
-  db.suggestions.push({type: $("suggestion-type").value, message, version: VER, date: new Date().toISOString()});
+  db.suggestions.push({ type: label, message: text, contact, version: VER, date: new Date().toISOString() });
   save();
   $("suggestion-text").value = "";
-  $("suggestion-feedback").textContent = "Sugerencia guardada en este dispositivo. Para recibirla centralmente, LUDEX necesitará conectar un backend.";
+  const fb = $("suggestion-feedback");
+  fb.textContent = "Guardando…";
+  const r = await cloudSuggestion(kind, "[" + label + "] " + text, contact);
+  fb.textContent = r === "sent" ? "Enviada. ¡Gracias por ayudar a mejorar LUDEX!" : r === "queued" ? "Guardada. Se enviará sola cuando haya conexión." : "Sugerencia guardada en este dispositivo.";
   toast("¡Gracias por ayudar a mejorar LUDEX!");
 };
 $("test-sound").onclick = () => unlock().then(beep);
@@ -1788,3 +1800,62 @@ addEventListener("storage", (e) => {
   const v = document.querySelector(".view.active");
   if (v && !(typeof draft !== "undefined" && draft)) go(v.id, 1);
 });
+
+/* Estado de guardado: avisa si el navegador no puede conservar los datos y genera un informe para soporte */
+const UA = navigator.userAgent || "";
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|Telegram|WhatsApp/i.test(UA);
+const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+function storageTest() {
+  try { const k = "ludex_probe"; localStorage.setItem(k, String(Date.now())); const ok = localStorage.getItem(k) !== null; localStorage.removeItem(k); return ok; } catch (_) { return false; }
+}
+function healthBanner() {
+  const b = $("health-banner"), t = $("hb-t");
+  if (!b) return;
+  let msg = "", bad = false;
+  if (!storageTest()) { msg = "Este navegador no deja guardar datos (¿modo privado o almacenamiento lleno?). Ábrelo en Safari o Chrome normal; mientras tanto, tus entrenamientos NO se conservarán."; bad = true; }
+  else if (IN_APP) { msg = "Estás en el navegador de otra app (WhatsApp, Facebook…). Tus datos pueden no conservarse: abre este enlace en Safari o Chrome."; bad = true; }
+  else if (IS_IOS && !IS_STANDALONE && db.workouts && db.workouts.length) {
+    let d = 0; try { d = +localStorage.getItem("ludex_tip") || 0; } catch (_) {}
+    if (Date.now() - d > 12096e5) msg = "Para que iOS no borre tus datos, instala LUDEX: toca Compartir y luego «Añadir a pantalla de inicio».";
+  }
+  b.hidden = !msg; b.classList.toggle("bad", bad); t.textContent = msg;
+}
+async function healthInfo() {
+  const bak = (() => { try { const x = JSON.parse(localStorage.getItem("ludex_bak") || "null"); return x && x.db ? { n: (x.db.workouts || []).length, t: x.t } : null; } catch (_) { return null; } })();
+  const o = {
+    Versión: VER, Guardado: storageTest() ? "funciona" : "NO FUNCIONA", Instalada: IS_STANDALONE ? "sí" : "no",
+    "Navegador de otra app": IN_APP ? "sí" : "no", Sistema: IS_IOS ? "iOS" : /Android/.test(UA) ? "Android" : "otro",
+    Entrenamientos: db.workouts.length, "Último guardado": db.lastSave ? new Date(db.lastSave).toLocaleString("es") : "nunca",
+    "Tamaño de los datos": Math.round(JSON.stringify(db).length / 1024) + " KB", "Copia automática": bak ? bak.n + " entrenamientos (" + new Date(bak.t).toLocaleDateString("es") + ")" : "ninguna",
+  };
+  try { o["Almacenamiento persistente"] = navigator.storage && navigator.storage.persisted ? (await navigator.storage.persisted() ? "sí" : "no") : "no disponible"; } catch (_) {}
+  try { const e = await navigator.storage.estimate(); o["Espacio usado"] = Math.round(e.usage / 1024) + " KB de " + Math.round(e.quota / 1048576) + " MB"; } catch (_) {}
+  try { const r = await navigator.serviceWorker.getRegistration(); o["Uso sin conexión"] = r && r.active ? "lista" : "no"; } catch (_) {}
+  o["Navegador"] = UA.slice(0, 120);
+  return { o, bak };
+}
+async function renderHealth() {
+  const { o, bak } = await healthInfo();
+  $("health-sum").textContent = (o.Guardado === "funciona" ? "El guardado funciona. " : "El guardado NO funciona en este navegador. ") + o.Entrenamientos + " entrenamientos guardados · último guardado: " + o["Último guardado"] + ".";
+  $("health-bak").hidden = !(bak && bak.n > db.workouts.length);
+  if (bak) $("health-bak-t").textContent = "Hay una copia automática con " + bak.n + " entrenamientos (tienes " + db.workouts.length + ").";
+}
+$("health-test").onclick = () => { const ok = storageTest(); toast(ok ? "El guardado funciona correctamente" : "Este navegador NO permite guardar datos"); renderHealth(); healthBanner(); };
+$("health-copy").onclick = async () => {
+  const { o } = await healthInfo();
+  const txt = "Informe de guardado LUDEX\n" + Object.entries(o).map(([k, v]) => k + ": " + v).join("\n");
+  try { await navigator.clipboard.writeText(txt); toast("Informe copiado: pégalo en el chat"); } catch (_) { const t = document.createElement("textarea"); t.value = txt; document.body.append(t); t.select(); try { document.execCommand("copy"); toast("Informe copiado: pégalo en el chat"); } catch (__) { alert(txt); } t.remove(); }
+};
+$("health-restore").onclick = () => {
+  try { const x = JSON.parse(localStorage.getItem("ludex_bak")); if (!confirm("Esto reemplaza tus datos actuales por la copia automática (" + (x.db.workouts || []).length + " entrenamientos). ¿Continuar?")) return; db = norm(x.db); save(); toast("Copia restaurada"); go("home"); } catch (_) { toast("No se pudo restaurar la copia"); }
+};
+$("hb-x").onclick = () => { try { localStorage.setItem("ludex_tip", String(Date.now())); } catch (_) {} $("health-banner").hidden = true; };
+healthBanner();
+
+$("an-opt").onchange = (e) => {
+  db.analytics = e.target.checked ? 1 : 0;
+  if (!e.target.checked) { try { localStorage.removeItem("ludex_out_e"); } catch (_) {} }
+  save();
+};
+if (typeof trackOpen === "function") trackOpen();

@@ -3,9 +3,9 @@
    - La portada y los recursos se sirven desde la caché (offline-first); la red solo se usa en segundo plano.
    - Las respuestas con redirección se guardan "limpias": un navegador no puede abrir una navegación con una respuesta redirigida.
    - Recuerda cambiar CACHE_NAME en cada versión para que los usuarios reciban la actualización. */
-const CACHE_NAME = "ludex-shell-v081";
+const CACHE_NAME = "ludex-shell-v094";
 const CACHE_PREFIX = "ludex-shell-";
-const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./manifest.webmanifest"];
+const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./config.js", "./cloud.js", "./manifest.webmanifest"];
 const OPTIONAL = ["./assets/logo/helmet-mark.png", "./assets/logo/ludex-logo.png", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png"];
 
 const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -56,9 +56,16 @@ async function asset(req) {
   const cache = await caches.open(CACHE_NAME);
   const hit = await cache.match(req, { ignoreSearch: true });
   if (hit) return hit;
+  // Si un recurso falta en la caché actual, reutiliza la última copia anterior antes de ir a red.
+  const oldKeys = (await caches.keys()).filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).sort().reverse();
+  for (const key of oldKeys) {
+    const oldCache = await caches.open(key);
+    const oldHit = await oldCache.match(req, { ignoreSearch: true });
+    if (oldHit) return oldHit;
+  }
   try {
     const r = await fetch(req, { signal: timeout(10000) });
-    if (r.ok && r.type === "basic" && !r.redirected) cache.put(req, r.clone());
+    if (r.ok && r.type === "basic" && !r.redirected) await cache.put(req, r.clone());
     return r;
   } catch (_) {
     return Response.error();
@@ -67,6 +74,8 @@ async function asset(req) {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  if (new URL(req.url).origin !== self.location.origin) return;
+  const u = new URL(req.url);
+  if (u.origin !== self.location.origin) return;
+  if (req.mode === "navigate" && /\.html$/.test(u.pathname) && !/\/index\.html$/.test(u.pathname)) return; // otras páginas (panel, pruebas) van directo a la red
   event.respondWith(req.mode === "navigate" ? shell(req) : asset(req));
 });

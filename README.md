@@ -1,3 +1,26 @@
+# LUDEX v0.9.4 — Forged by Discipline
+
+## Novedades 0.9.2
+- Corrección del envío de sugerencias a la tabla `suggestions` de Supabase.
+- Diagnóstico interno y silencioso: captura errores JavaScript, promesas rechazadas, fallos de red y respuestas de servidor 5xx.
+- Cola local sin conexión, reintentos al recuperar Internet, deduplicación y límites para evitar saturación.
+- Saneamiento de mensajes y trazas para ocultar credenciales y parámetros de URL. No se envían eventos normales ni telemetría rutinaria.
+- Panel `admin.html` con acceso restringido a usuarios registrados en `public.admins`, y vistas separadas de sugerencias y errores.
+- Actualización de caché PWA a `ludex-shell-v092`.
+
+## Configuración de Supabase
+1. Revisa `config.js`: debe contener la URL del proyecto y una clave pública `anon` o `publishable`. Nunca uses `service_role` ni una clave secreta en el navegador.
+2. Ejecuta `LUDEX_SUPABASE_MIGRATION_0.9.2.sql` en el SQL Editor de Supabase.
+3. Comprueba que el usuario administrador tenga su UUID de `auth.users` registrado en `public.admins.user_id`.
+4. Abre `admin.html`, inicia sesión con ese usuario y verifica que aparezcan ambas secciones.
+
+El diagnóstico solo puede informar errores detectables desde el navegador; no puede observar fallos internos del servidor o del dispositivo que no se expongan a la aplicación. Las sugerencias y errores pendientes se guardan localmente mientras no haya conexión.
+
+## Validación pendiente
+Esta carpeta es una preparación para pruebas, no una publicación oficial. Antes de desplegar, prueba el envío de sugerencias, la captura de un error controlado, el modo sin conexión y los permisos del panel. No se ha realizado ningún despliegue ni cambio en GitHub.
+
+---
+
 # LUDEX v0.7.0 — Forged by Discipline
 
 Aplicación web progresiva de entrenamiento. Publica el contenido en Cloudflare Pages con `index.html` en la raíz.
@@ -95,3 +118,26 @@ Las notificaciones locales desde una PWA no pueden garantizar una entrega diaria
 Probada con 61 comprobaciones automáticas en Chromium móvil (diseño en 4 anchos, flujos completos, sin conexión, actualizaciones, datos dañados/enormes, zona horaria de Cuba, GPS, varias pestañas, seguridad).
 Correcciones: datos dañados o incompletos ya no rompen ninguna pantalla (saneado al cargar/importar); una copia hostil ya no puede ejecutar código (identificadores, unidades y tema validados); dos pestañas/ventanas abiertas ya no se pisan los datos; nombres larguísimos no desbordan; instalación del service worker atómica (una instalación incompleta no deja cachés a medias); logos optimizados (de 529 KB a 236 KB en la primera descarga); etiquetas accesibles en 4 campos; fecha de Inicio con mayúscula correcta.
 Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
+
+
+## LUDEX 0.9.1 — guardado fiable
+- Corregido: si el navegador no podía guardar (modo privado, navegador de WhatsApp/Facebook, almacenamiento lleno), la app decía «Entrenamiento guardado» y lo perdía al cerrar. Ahora avisa, conserva la sesión abierta y no pierde nada.
+- Finalizar sin ningún ✓ ahora pregunta si guardar todas las series; marcar ✓ antes de «Iniciar» ofrece iniciar en vez de bloquear.
+- Aviso rojo si el navegador no deja guardar o si LUDEX está abierta dentro de otra app; sugerencia de instalar en iPhone.
+- Ajustes → Estado de guardado: «Probar guardado», «Copiar informe» (para soporte) y restauración de la copia automática.
+- Servidor: si las tablas de Supabase aún no existen, la app espera 6 h entre intentos para no gastar datos.
+
+
+## LUDEX 0.9.3 — candidato de corrección (no publicado)
+- Barra inferior más compacta, centrada y limitada a cinco accesos.
+- Avisos emergentes por encima de la barra y fuera de la zona segura inferior.
+- Service Worker con respaldo de la caché anterior y recuperación de portada offline.
+- Versión del manifiesto y de la aplicación sincronizadas en 0.9.3.
+
+## LUDEX 0.9.4 · primera fase de cuentas (preparación)
+- Añade registro e inicio/cierre de sesión con Supabase Auth.
+- Crea perfiles con rol inicial `user`; el usuario puede solicitar el rol `creator`. El rol `admin` no se puede asignar desde el cliente.
+- Añade una acción manual y explícita para guardar una copia JSON de los datos locales en la cuenta. La copia local no se borra ni se reemplaza y las importaciones repetidas se deduplican mediante SHA-256.
+- Requiere ejecutar `LUDEX_SUPABASE_MIGRATION_0.9.4.sql` en Supabase antes de habilitar cuentas.
+- Esta fase no implementa todavía sincronización continua, marketplace, cartera, pagos ni retiros.
+- No publicar este paquete como versión oficial hasta completar pruebas de Supabase, autenticación, permisos y migración.
