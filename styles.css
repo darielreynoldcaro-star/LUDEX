@@ -1576,3 +1576,10 @@ main{overflow-wrap:anywhere}
 
 /* LUDEX 0.9.4 · cuenta */
 #account-panel .account-summary{display:grid;gap:5px;margin:12px 0}#account-panel .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#account-panel .row button{flex:1 1 140px}#account-feedback.bad{color:#ff8585}#account-panel button:disabled{opacity:.55}
+
+/* LUDEX 0.9.4 · historial de copias de la cuenta */
+.account-history{border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+.account-history h3{margin:0 0 8px}
+.history-version{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.history-version button{flex:none;padding:9px 12px;font-size:12px}
+@media(max-width:430px){.history-version{align-items:flex-start;flex-direction:column}.history-version button{width:100%}}
