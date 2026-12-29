@@ -177,7 +177,7 @@
           if (latest && equal(latest,local) && !equal(latest,result.payload)) {
             applying = true;
             let applied = false;
-            try { applied = window.LUDEX_APPLY_SYNC?.(result.payload) !== false; }
+            try { applied = typeof window.LUDEX_APPLY_SYNC === 'function' && window.LUDEX_APPLY_SYNC(result.payload) !== false; }
             finally { applying = false; }
             if (!applied) throw new Error('No se pudo guardar la copia sincronizada en este dispositivo. Comprueba el espacio disponible.');
           } else if (latest && !equal(latest,local)) {
@@ -199,7 +199,7 @@
             if (latest && equal(latest,local) && !equal(latest,remote)) {
               applying = true;
               let applied = false;
-              try { applied = window.LUDEX_APPLY_SYNC?.(remote) !== false; }
+              try { applied = typeof window.LUDEX_APPLY_SYNC === 'function' && window.LUDEX_APPLY_SYNC(remote) !== false; }
               finally { applying = false; }
               if (!applied) throw new Error('No se pudo guardar la copia sincronizada en este dispositivo. Comprueba el espacio disponible.');
             } else if (latest && !equal(latest,local)) needsSync = true;
