@@ -6,6 +6,7 @@ on:
       - test/ludex-0.9.4-accounts
     paths:
       - 'LUDEX_v094_CANDIDATA_CUENTAS.zip'
+      - '.github/workflows/integrar-candidata-pruebas.yml'
 
 permissions:
   contents: write
@@ -52,12 +53,10 @@ jobs:
               if missing:
                   raise SystemExit("Faltan archivos requeridos: " + ", ".join(sorted(missing)))
 
-              # Extrae únicamente archivos del paquete y conserva el ZIP, .github y la guía de pruebas.
               for info in z.infolist():
                   if info.is_dir():
                       continue
                   target = Path(info.filename)
-                  # Estos archivos se mantienen como extensiones de la candidata en pruebas.
                   if target.as_posix() in {"admin.html", "LUDEX_SUPABASE_MIGRATION_0.9.4_ADMIN_STATS.sql"}:
                       continue
                   target.parent.mkdir(parents=True, exist_ok=True)
@@ -67,12 +66,15 @@ jobs:
           print("Candidata 0.9.4 extraída; archivos requeridos verificados.")
           PY
 
-      - name: Validar sintaxis JavaScript
+      - name: Validar sintaxis JavaScript y carga del motor de sincronización
         run: |
           node --check app.js
           node --check account.js
           node --check cloud.js
+          node --check sync.js
           node --check service-worker.js
+          test -s sync.js
+          grep -q '<script src="sync.js"></script>' index.html
 
       - name: Guardar integración en la rama de pruebas
         run: |
