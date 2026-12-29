@@ -149,6 +149,9 @@ let db = load(),
   snd = null,
   unl = 0;
 window.LUDEX_APP_DATA = () => db;
+window.LUDEX_SAVE = () => save();
+window.LUDEX_EXERCISES = () => all();
+window.LUDEX_SHOW_ROUTINE_TAB = (tab) => showRt(tab);
 function ensureSyncIds(target = db) {
   let changed = false;
   const makeId = (prefix) => prefix + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
@@ -1431,9 +1434,13 @@ function addTpl(t) {
 }
 function showRt(t) {
   window.rtChosen = 1;
-  $("rt-mine").hidden = t !== "mine"; $("rt-tpl").hidden = t !== "tpl";
+  $("rt-mine").hidden = t !== "mine";
+  $("rt-tpl").hidden = t !== "tpl";
+  $("rt-market").hidden = t !== "market";
   document.querySelectorAll("#rt-tabs [data-rt]").forEach((b) => b.classList.toggle("on", b.dataset.rt === t));
-  if (t === "tpl") renderTpl(); else renderRoutines();
+  if (t === "tpl") renderTpl();
+  else if (t === "market") window.LUDEX_MARKET?.render();
+  else renderRoutines();
 }
 function renderTpl() {
   const T = (id) => TPL.find((t) => t.id === id);
