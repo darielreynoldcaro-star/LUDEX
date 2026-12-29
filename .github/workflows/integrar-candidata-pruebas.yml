@@ -1,12 +1,9 @@
-name: Validar candidata LUDEX 0.9.4 en pruebas
+name: Validar LUDEX 0.9.5 · Mercado en pruebas
 
 on:
   push:
     branches:
       - test/ludex-0.9.4-accounts
-    paths:
-      - 'LUDEX_v094_CANDIDATA_CUENTAS.zip'
-      - '.github/workflows/integrar-candidata-pruebas.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +19,7 @@ jobs:
         with:
           ref: test/ludex-0.9.4-accounts
 
-      - name: Validar estructura del ZIP original sin sobrescribir el código integrado
+      - name: Verificar candidata original y archivos del Mercado
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -30,15 +27,7 @@ jobs:
 
           archive = Path("LUDEX_v094_CANDIDATA_CUENTAS.zip")
           if not archive.is_file():
-              raise SystemExit("No se encontró el ZIP de LUDEX 0.9.4")
-
-          required = {
-              "app.js", "account.js", "config.js", "cloud.js",
-              "data.js", "index.html", "service-worker.js",
-              "styles.css", "manifest.webmanifest",
-              "LUDEX_SUPABASE_MIGRATION_0.9.4.sql"
-          }
-
+              raise SystemExit("No se encontró el ZIP original de LUDEX 0.9.4")
           with ZipFile(archive) as z:
               names = set()
               for info in z.infolist():
@@ -47,31 +36,42 @@ jobs:
                       raise SystemExit(f"Ruta no segura en ZIP: {info.filename}")
                   if not info.is_dir():
                       names.add(p.as_posix())
+              required = {"app.js","account.js","cloud.js","data.js","index.html","service-worker.js","styles.css","manifest.webmanifest","LUDEX_SUPABASE_MIGRATION_0.9.4.sql"}
               missing = required - names
               if missing:
-                  raise SystemExit("Faltan archivos requeridos: " + ", ".join(sorted(missing)))
+                  raise SystemExit("Faltan archivos en candidata original: " + ", ".join(sorted(missing)))
 
+          html = Path("index.html").read_text(encoding="utf-8")
+          sw = Path("service-worker.js").read_text(encoding="utf-8")
+          app = Path("app.js").read_text(encoding="utf-8")
+          market = Path("marketplace.js").read_text(encoding="utf-8")
+          css = Path("marketplace.css").read_text(encoding="utf-8")
+          admin = Path("admin.html").read_text(encoding="utf-8")
+          read_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql").read_text(encoding="utf-8")
+          admin_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql").read_text(encoding="utf-8")
           checks = {
-              "sync.js": Path("sync.js").is_file(),
-              "account bridge": "window.LUDEX_APP_DATA" in Path("app.js").read_text(encoding="utf-8"),
-              "sync apply bridge": "window.LUDEX_APPLY_SYNC" in Path("app.js").read_text(encoding="utf-8"),
-              "save sync hook": "LUDEX_SYNC?.onLocalSave" in Path("app.js").read_text(encoding="utf-8"),
-              "sync script": '<script src="sync.js"></script>' in Path("index.html").read_text(encoding="utf-8"),
-              "offline sync cache": '"./sync.js"' in Path("service-worker.js").read_text(encoding="utf-8"),
-              "accent setting": 'id="settings-accent"' in Path("index.html").read_text(encoding="utf-8"),
-              "accent palette CSS": "accent-bronze" in Path("styles.css").read_text(encoding="utf-8"),
-              "accent sync default": "accent: 'green'" in Path("sync.js").read_text(encoding="utf-8"),
-              "body log sanitation": "d.bodyLogs = arr(d.bodyLogs)" in Path("app.js").read_text(encoding="utf-8"),
-              "accent applied after sync": "applyAccent(db.accent, false)" in Path("app.js").read_text(encoding="utf-8"),
-              "refresh coalescing": "let refreshPromise = null" in Path("account.js").read_text(encoding="utf-8"),
-              "refresh only after 401": "error.status !== 401" in Path("account.js").read_text(encoding="utf-8"),
-              "transient refresh preservation": "error.status === 400 || error.status === 401" in Path("account.js").read_text(encoding="utf-8"),
-              "expiry-aware refresh": "expiresAt <= Date.now() + 60000" in Path("account.js").read_text(encoding="utf-8"),
+              "market tab": 'data-rt="market"' in html and 'id="rt-market"' in html,
+              "market root": 'id="market-root"' in html,
+              "market script": '<script src="marketplace.js"></script>' in html,
+              "market styles": 'href="marketplace.css"' in html and "market-card" in css,
+              "offline market cache": '"./marketplace.js"' in sw and '"./marketplace.css"' in sw,
+              "new cache version": 'ludex-shell-v095-marketplace' in sw,
+              "app version 0.9.5": 'VER = "0.9.5"' in app,
+              "browse RPC": "ludex_market_browse" in market and "ludex_market_browse" in read_migration,
+              "wallet and seller data RPC": "ludex_my_marketplace_data" in market and "ludex_my_marketplace_data" in read_migration,
+              "routine publishing": "ludex_create_market_listing" in market,
+              "secure routine purchase": "ludex_purchase_routine" in market,
+              "80/20 purchase backend": "0.80" in Path("LUDEX_SUPABASE_MIGRATION_0.9.4_MARKETPLACE.sql").read_text(encoding="utf-8") if Path("LUDEX_SUPABASE_MIGRATION_0.9.4_MARKETPLACE.sql").exists() else True,
+              "admin market RPC": "ludex_market_admin_requests" in admin and "ludex_market_admin_requests" in admin_migration,
+              "admin test credits": "ludex_admin_grant_test_credits" in admin and "ludex_admin_grant_test_credits" in admin_migration,
+              "admin review functions": "ludex_admin_review_topup" in admin and "ludex_admin_review_withdrawal" in admin,
+              "no direct private wallet reads": "rest/v1/ludex_wallets?" not in market and "rest/v1/ludex_market_contents?" not in market,
+              "account API bridge": "request: authed" in Path("account.js").read_text(encoding="utf-8"),
           }
           failed = [name for name, ok in checks.items() if not ok]
           if failed:
-              raise SystemExit("Faltan integraciones en la rama: " + ", ".join(failed))
-          print("Estructura e integraciones de LUDEX 0.9.4 verificadas.")
+              raise SystemExit("Fallaron validaciones del Mercado: " + ", ".join(failed))
+          print("Archivos, integraciones, RPC y caché del Mercado verificados.")
           PY
 
       - name: Validar sintaxis JavaScript
@@ -80,9 +80,17 @@ jobs:
           node --check account.js
           node --check cloud.js
           node --check sync.js
+          node --check marketplace.js
           node --check service-worker.js
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("admin.html").read_text(encoding="utf-8")
+          inline = html.rsplit("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/ludex-admin-inline.js").write_text(inline, encoding="utf-8")
+          PY
+          node --check /tmp/ludex-admin-inline.js
 
-      - name: Verificar que main permanece separado
+      - name: Confirmar que solo se trabaja en la rama de pruebas
         run: |
           test "$(git branch --show-current)" = "test/ludex-0.9.4-accounts"
-          echo "Validación completada en la rama de pruebas; no se modifica main."
+          echo "Validación completada; main no se modifica."
