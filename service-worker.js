@@ -3,9 +3,9 @@
    - La portada y los recursos se sirven desde la caché (offline-first); la red solo se usa en segundo plano.
    - Las respuestas con redirección se guardan "limpias": un navegador no puede abrir una navegación con una respuesta redirigida.
    - Recuerda cambiar CACHE_NAME en cada versión para que los usuarios reciban la actualización. */
-const CACHE_NAME = "ludex-shell-v094-test2";
+const CACHE_NAME = "ludex-shell-v094-sync1";
 const CACHE_PREFIX = "ludex-shell-";
-const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./config.js", "./cloud.js", "./manifest.webmanifest"];
+const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./sync.js", "./config.js", "./cloud.js", "./manifest.webmanifest"];
 const OPTIONAL = ["./assets/logo/helmet-mark.png", "./assets/logo/ludex-logo.png", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png"];
 
 const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
