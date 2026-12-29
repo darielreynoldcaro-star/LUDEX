@@ -5,7 +5,7 @@
   const base = String(C.url || '').replace(/\/$/, '');
   const key = C.key || '';
   const SESSION_KEY = 'ludex_account_session_v1';
-  let session = null;
+  let session = null, refreshPromise = null;
   const $ = id => document.getElementById(id);
   const configured = () => !!(base && key);
   const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; } };
@@ -20,12 +20,25 @@
   }
   async function refresh() {
     if (!session?.refresh_token) return null;
-    try { const next = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) }, false); storeSession(next); return next; }
-    catch (e) {
-      // No cerrar la sesión por un corte de internet: la app debe seguir siendo usable offline.
-      if ([400,401,403].includes(e?.status)) storeSession(null);
-      return null;
-    }
+    if (refreshPromise) return refreshPromise;
+    refreshPromise = (async () => {
+      try {
+        const next = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) }, false);
+        storeSession(next);
+        return next;
+      } catch (e) {
+        // No cerrar la sesión por un corte de internet: la app debe seguir siendo usable offline.
+        if ([400,401,403].includes(e?.status)) {
+          storeSession(null);
+          window.LUDEX_SYNC?.stop();
+          paint();
+          status('La sesión expiró. Inicia sesión de nuevo para reanudar la sincronización.',true);
+        }
+        return null;
+      }
+    })();
+    try { return await refreshPromise; }
+    finally { refreshPromise = null; }
   }
   async function authed(path, options = {}) {
     try { return await request(path, options, true); }
