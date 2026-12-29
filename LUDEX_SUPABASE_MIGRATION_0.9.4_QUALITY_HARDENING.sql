@@ -22,8 +22,8 @@ begin
       raise exception 'Demasiadas sugerencias seguidas';
     end if;
   else
-    new.ts := pg_catalog.least(
-      pg_catalog.coalesce(new.ts, pg_catalog.now()),
+    new.ts := least(
+      coalesce(new.ts, pg_catalog.now()),
       pg_catalog.now()
     );
     if new.ts < pg_catalog.now() - interval '30 days' then
