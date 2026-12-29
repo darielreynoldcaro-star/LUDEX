@@ -165,7 +165,7 @@ begin
   select coalesce(array_agg(x.name),'{}'::text[]) into v_preview
   from (
     select left(coalesce(item->'exercise'->>'name',item->>'name','Ejercicio'),60) as name
-    from jsonb_array_elements(p_routine->'items') item
+    from jsonb_array_elements(p_routine->'items') as e(item)
     limit 6
   ) x;
   v_name := coalesce(v_name, 'Creador LUDEX');
