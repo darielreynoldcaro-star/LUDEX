@@ -16,16 +16,8 @@
 
 El diagnóstico solo puede informar errores detectables desde el navegador; no puede observar fallos internos del servidor o del dispositivo que no se expongan a la aplicación. Las sugerencias y errores pendientes se guardan localmente mientras no haya conexión.
 
-## Cuentas y copias de seguridad 0.9.4
-- El registro e inicio de sesión usan Supabase Auth.
-- El perfil se crea automáticamente con rol user; el usuario puede activar su propio perfil creator.
-- La copia inicial se guarda en public.ludex_user_data y no modifica los datos del dispositivo.
-- Las copias se deduplican en servidor por el contenido JSONB; se conserva compatibilidad con copias anteriores y se limita el tamaño a 5 MB.
-- La lectura de copias está restringida por RLS al propietario. La escritura se realiza mediante una función SECURITY DEFINER con search_path vacío.
-- La cuenta dispone de sincronización bidireccional automática, control de revisiones y hasta 10 copias anteriores restaurables. La copia local sigue funcionando sin conexión.
-
 ## Validación pendiente
-Esta carpeta es una candidata de pruebas, no una publicación oficial. Prueba el guardado de una copia, repítelo para verificar que no duplica, comprueba que los datos locales permanecen intactos, envía una sugerencia, verifica el diagnóstico de errores y abre LUDEX sin conexión después de haberla cargado una vez. No publiques esta candidata como oficial hasta completar estas pruebas.
+Esta carpeta es una preparación para pruebas, no una publicación oficial. Antes de desplegar, prueba el envío de sugerencias, la captura de un error controlado, el modo sin conexión y los permisos del panel. No se ha realizado ningún despliegue ni cambio en GitHub.
 
 ---
 
@@ -142,12 +134,10 @@ Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
 - Service Worker con respaldo de la caché anterior y recuperación de portada offline.
 - Versión del manifiesto y de la aplicación sincronizadas en 0.9.3.
 
-## LUDEX 0.9.4 · cuentas y sincronización (candidato de pruebas)
-- Registro e inicio/cierre de sesión con Supabase Auth; perfiles con roles `user`, `creator` y `admin`. El rol de administrador se controla desde el servidor.
-- Copia manual local→cuenta y sincronización automática bidireccional al guardar, iniciar sesión, volver a tener conexión y cambiar de dispositivo.
-- Fusión de cambios por registro, control de revisiones, prevención de duplicados y conservación de datos locales cuando hay conflictos o fallos de red.
-- Historial en la nube de hasta 10 revisiones anteriores por cuenta; permite restaurar una copia y conserva la versión actual en el historial antes de hacerlo.
-- Las copias locales siguen siendo la fuente operativa sin conexión. La sincronización usa el proyecto Supabase existente y no requiere servicios adicionales de pago.
-- Migraciones relacionadas: `LUDEX_SUPABASE_MIGRATION_0.9.4.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.4_ACCOUNTS_HARDENING.sql`, `20261229052434_ludex_094_bidirectional_sync.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.4_SYNC_HISTORY.sql`.
-- Esta fase no implementa marketplace, cartera, pagos ni retiros.
-- Antes de publicar oficialmente deben completarse pruebas reales con dos dispositivos, recuperación de copias, modo offline y permisos.
+## LUDEX 0.9.4 · primera fase de cuentas (preparación)
+- Añade registro e inicio/cierre de sesión con Supabase Auth.
+- Crea perfiles con rol inicial `user`; el usuario puede solicitar el rol `creator`. El rol `admin` no se puede asignar desde el cliente.
+- Añade una acción manual y explícita para guardar una copia JSON de los datos locales en la cuenta. La copia local no se borra ni se reemplaza y las importaciones repetidas se deduplican mediante SHA-256.
+- Requiere ejecutar `LUDEX_SUPABASE_MIGRATION_0.9.4.sql` en Supabase antes de habilitar cuentas.
+- Esta fase no implementa todavía sincronización continua, marketplace, cartera, pagos ni retiros.
+- No publicar este paquete como versión oficial hasta completar pruebas de Supabase, autenticación, permisos y migración.

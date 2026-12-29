@@ -145,39 +145,10 @@ let db = load(),
   wl = null,
   snd = null,
   unl = 0;
-window.LUDEX_APP_DATA = () => db;
-window.LUDEX_APPLY_SYNC = (incoming) => {
-  if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return false;
-  const currentView = document.querySelector(".view.active")?.id;
-  const activeSession = db.active;
-  const activeRun = db.run;
-  const nextDb = norm({ ...incoming, active: activeSession, run: activeRun });
-  nextDb.lastSave = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(nextDb)); } catch (_) { return false; }
-  db = nextDb;
-  if (currentView) go(currentView, true);
-  return true;
-};
-function ensureSyncIds() {
-  let changed = false;
-  (db.routines || []).forEach((routine) => {
-    if (!routine.id) { routine.id = "r" + Date.now() + Math.random().toString(36).slice(2,7); changed = true; }
-    (routine.items || []).forEach((item,index) => { if (item && typeof item === "object" && !item.id) { item.id = routine.id + "-i" + index; changed = true; } });
-  });
-  (db.workouts || []).forEach((workout) => {
-    if (!workout.id) { workout.id = "w" + Date.now() + Math.random().toString(36).slice(2,7); changed = true; }
-    (workout.sets || []).forEach((set,index) => { if (set && typeof set === "object" && !set.id) { set.id = workout.id + "-s" + index; changed = true; } });
-  });
-  (db.bodyLogs || []).forEach((entry,index) => { if (entry && typeof entry === "object" && !Array.isArray(entry) && !entry.id) { entry.id = String(entry.date || "body") + "-b" + index; changed = true; } });
-  return changed;
-}
-if (ensureSyncIds()) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} }
 function save() {
   try {
-    ensureSyncIds();
     db.lastSave = Date.now();
     localStorage.setItem(KEY, JSON.stringify(db));
-    try { window.LUDEX_SYNC?.onLocalSave(db); } catch (_) {}
     return 1;
   } catch (e) {
     toast("No se pudo guardar en este navegador. Mira el aviso rojo de arriba.");
@@ -1569,13 +1540,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática, historial de 10 copias en la nube, restauración segura y uso sin conexión.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Rutinas, mensaje diario, 1RM, navegación Liquid Glass y caché/Safari reforzados.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática, historial de 10 copias en la nube, restauración segura y uso sin conexión.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Rutinas, mensaje diario, 1RM, navegación Liquid Glass y caché/Safari reforzados.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
   if($("motivation-notifications")) $("motivation-notifications").checked=m.notifications!==false;
