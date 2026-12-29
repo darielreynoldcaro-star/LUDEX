@@ -106,6 +106,7 @@ function sanitize(d) {
   d.routines = arr(d.routines).filter((r) => r.id).map((r) => ({ ...r, id: sid(r.id), name: String(r.name ?? "Rutina").slice(0, 120), items: arr(r.items).filter((i) => i.ex).map((i) => ({ ...i, ex: sid(i.ex), sets: num(i.sets) || 1, reps: num(i.reps), w: num(i.w), rest: num(i.rest) })) }));
   d.runs = arr(d.runs).map((x) => ({ ...x, id: sid(x.id), date: day(x.date), km: num(x.km), duration: num(x.duration) }));
   d.prs = arr(d.prs).filter((x) => x.name && num(x.w) > 0).map((x) => ({ ...x, id: sid(x.id), key: sid(x.key), w: num(x.w), r: num(x.r) || 1, date: day(x.date) }));
+  d.bodyLogs = arr(d.bodyLogs).map((x) => ({ ...x, id: sid(x.id), date: day(x.date), weight: num(x.weight), fat: num(x.fat), waist: num(x.waist), chest: num(x.chest), arm: num(x.arm), leg: num(x.leg) }));
   d.analytics = d.analytics === 0 ? 0 : 1;
   d.units = d.units === "lb" ? "lb" : "kg";
   if (typeof d.theme !== "string" || !/^[a-z]{1,12}$/.test(d.theme)) d.theme = "dark";
@@ -151,25 +152,26 @@ window.LUDEX_APP_DATA = () => db;
 function ensureSyncIds(target = db) {
   let changed = false;
   const makeId = (prefix) => prefix + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  const each = (value, callback) => { if (Array.isArray(value)) value.forEach(callback); };
   const addId = (item, prefix) => {
     if (item && typeof item === "object" && !Array.isArray(item) && !item.id) {
       item.id = makeId(prefix);
       changed = true;
     }
   };
-  (target.custom || []).forEach((item) => addId(item, "c"));
-  (target.routines || []).forEach((routine) => {
+  each(target.custom, (item) => addId(item, "c"));
+  each(target.routines, (routine) => {
     addId(routine, "r");
-    (routine.items || []).forEach((item) => addId(item, "ri"));
+    each(routine.items, (item) => addId(item, "ri"));
   });
-  (target.workouts || []).forEach((workout) => {
+  each(target.workouts, (workout) => {
     addId(workout, "w");
-    (workout.sets || []).forEach((set) => addId(set, "ws"));
+    each(workout.sets, (set) => addId(set, "ws"));
   });
-  (target.runs || []).forEach((run) => addId(run, "run"));
-  (target.prs || []).forEach((record) => addId(record, "pr"));
-  (target.bodyLogs || []).forEach((entry) => addId(entry, "body"));
-  (target.suggestions || []).forEach((entry) => addId(entry, "sug"));
+  each(target.runs, (run) => addId(run, "run"));
+  each(target.prs, (record) => addId(record, "pr"));
+  each(target.bodyLogs, (entry) => addId(entry, "body"));
+  each(target.suggestions, (entry) => addId(entry, "sug"));
   return changed;
 }
 window.LUDEX_APPLY_SYNC = (incoming) => {
