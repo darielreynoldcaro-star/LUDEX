@@ -2,7 +2,7 @@
 -- La función verifica el usuario administrador en el servidor y nunca devuelve datos personales.
 
 create or replace function public.admin_stats()
-returns jsonb
+returns json
 language plpgsql
 stable
 security definer
@@ -10,11 +10,12 @@ set search_path = ''
 as $function$
 declare
   v_now timestamptz := pg_catalog.now();
-  v_today_start timestamptz := pg_catalog.timezone(
-    'America/Havana',
-    pg_catalog.date_trunc('day', pg_catalog.timezone('America/Havana', pg_catalog.now()))
-  );
-  v_result jsonb;
+  v_today_start timestamptz :=
+    (pg_catalog.date_trunc(
+      'day',
+      pg_catalog.timezone('America/Havana', pg_catalog.now())
+    ) at time zone 'America/Havana');
+  v_result json;
 begin
   if auth.uid() is null
      or not exists (
@@ -25,7 +26,7 @@ begin
     raise exception 'No autorizado';
   end if;
 
-  select pg_catalog.jsonb_build_object(
+  select pg_catalog.json_build_object(
     'registered_total',
       (select count(*)::integer from auth.users),
     'active_30d',
@@ -45,13 +46,13 @@ begin
        where role = 'creator'),
     'registrations_14d',
       (select coalesce(
-        pg_catalog.jsonb_agg(
-          pg_catalog.jsonb_build_object(
+        pg_catalog.json_agg(
+          pg_catalog.json_build_object(
             'date', pg_catalog.to_char(d.day at time zone 'America/Havana', 'YYYY-MM-DD'),
             'count', coalesce(x.total, 0)
           ) order by d.day
         ),
-        '[]'::jsonb
+        '[]'::json
       )
       from pg_catalog.generate_series(
         v_today_start - interval '13 days',
