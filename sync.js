@@ -283,7 +283,27 @@
     if (busy) needsSync = true;
     schedule();
   }
-  window.LUDEX_SYNC = { start, stop, onLocalSave, syncNow };
+  async function acceptSnapshot(payload, revision) {
+    if (!userId) throw new Error('Inicia sesión para restaurar la copia de tu cuenta.');
+    if (busy) throw new Error('La sincronización está ocupada. Inténtalo de nuevo en unos segundos.');
+    if (!isObject(payload) || !Number.isInteger(Number(revision))) throw new Error('La copia recibida no es válida.');
+    busy = true;
+    try {
+      applying = true;
+      let applied = false;
+      try { applied = typeof window.LUDEX_APPLY_SYNC === 'function' && window.LUDEX_APPLY_SYNC(payload) !== false; }
+      finally { applying = false; }
+      if (!applied) throw new Error('No se pudo guardar la copia restaurada en este dispositivo. La copia de la nube permanece protegida.');
+      if (!(await writeBase(userId,Number(revision),snapshot(payload)))) throw new Error('La copia se restauró, pero no se pudo actualizar el punto de control local. La sincronización lo corregirá al reconectarse.');
+      needsSync = false;
+      setStatus('Copia de la cuenta restaurada · revisión ' + revision);
+      return true;
+    } finally {
+      busy = false;
+      if (needsSync) schedule(250);
+    }
+  }
+  window.LUDEX_SYNC = { start, stop, onLocalSave, syncNow, acceptSnapshot };
   window.addEventListener('online',() => schedule(100));
   window.addEventListener('focus',() => schedule(100));
   document.addEventListener('visibilitychange',() => { if (!document.hidden) schedule(100); });
