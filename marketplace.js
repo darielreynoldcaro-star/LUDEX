@@ -93,14 +93,14 @@
     host.innerHTML=rows.length?rows.map(x=>{
       const own=ownIds.has(x.id),owned=boughtIds.has(x.id);
       const preview=(x.preview_exercises||[]).slice(0,4).map(esc).join(' · ');
+      const action=own?'<span class="muted">Tu publicación</span>':owned?'<span class="tag">Adquirida</span>':`<button class="primary" data-market="buy" data-id="${esc(x.id)}">${Number(x.price_credits)===0?'Obtener gratis':'Comprar'}</button>`;
       return `<article class="market-card">
         <div class="market-card-top"><span class="tag">${esc(x.category)}</span><span class="market-level">${esc(x.difficulty)} · ${x.duration_weeks} sem.</span></div>
         <h3>${esc(x.title)}</h3><p>${esc(x.description||'Programa de entrenamiento creado por la comunidad.')}</p>
         ${preview?'<p class="market-level">Incluye: '+preview+'</p>':''}
         <div class="market-meta"><span>Por <b>${esc(x.seller_name)}</b></span><span>${Number(x.sales_count||0)} ventas</span></div>
-        <div class="market-card-bottom"><strong>${Number(x.price_credits)===0?'Gratis':money(x.price_credits)}</strong>
-          ${own?'<span class="muted">Tu publicación</span>':owned?'<span class="tag">Adquirida</span>':'<button class="primary" data-market="buy" data-id="${x.id}">${Number(x.price_credits)===0?'Obtener gratis':'Comprar'}</button>'}
-        </div></article>`;
+        <div class="market-card-bottom"><strong>${Number(x.price_credits)===0?'Gratis':money(x.price_credits)}</strong>${action}</div>
+      </article>`;
     }).join(''):'<div class="empty">No encontramos rutinas con esos filtros. Prueba otra búsqueda o vuelve más tarde.</div>';
   }
   function renderMine() {
