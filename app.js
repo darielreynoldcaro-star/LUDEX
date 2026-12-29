@@ -151,9 +151,10 @@ window.LUDEX_APPLY_SYNC = (incoming) => {
   const currentView = document.querySelector(".view.active")?.id;
   const activeSession = db.active;
   const activeRun = db.run;
-  db = norm({ ...incoming, active: activeSession, run: activeRun });
-  db.lastSave = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) { return false; }
+  const nextDb = norm({ ...incoming, active: activeSession, run: activeRun });
+  nextDb.lastSave = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(nextDb)); } catch (_) { return false; }
+  db = nextDb;
   if (currentView) go(currentView, true);
   return true;
 };
