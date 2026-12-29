@@ -15,18 +15,56 @@
     if (!configured()) throw new Error('La conexión con LUDEX no está configurada.');
     const res = await fetch(base + path, { ...options, headers: { ...headers(auth), ...(options.headers || {}) } });
     let data = {}; try { data = await res.json(); } catch (_) {}
-    if (!res.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').');
+    if (!res.ok) {
+      const error = new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').');
+      error.status = res.status;
+      throw error;
+    }
     return data;
   }
+  let refreshPromise = null;
   async function refresh() {
     if (!session?.refresh_token) return null;
-    try { const next = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) }, false); storeSession(next); return next; }
-    catch (_) { storeSession(null); return null; }
+    if (refreshPromise) return refreshPromise;
+    const run = async () => {
+      const latest = readSession();
+      if (!latest?.refresh_token) { storeSession(null); return null; }
+      // Otra pestaña puede haber renovado ya el token mientras esperábamos el bloqueo.
+      if (session?.refresh_token && latest.refresh_token !== session.refresh_token) {
+        storeSession(latest);
+        return latest;
+      }
+      try {
+        const next = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: latest.refresh_token }) }, false);
+        storeSession(next);
+        return next;
+      } catch (error) {
+        // Solo una credencial rechazada invalida la sesión. Los 5xx y fallos de red
+        // son transitorios: conservar el token para poder reintentar sin expulsar al usuario.
+        if (error.status === 400 || error.status === 401) storeSession(null);
+        return null;
+      }
+    };
+    const work = () => navigator.locks?.request
+      ? navigator.locks.request('ludex-auth-refresh', run)
+      : run();
+    refreshPromise = work().finally(() => { refreshPromise = null; });
+    return refreshPromise;
   }
   async function authed(path, options = {}) {
     try { return await request(path, options, true); }
-    catch (e) { if (session?.refresh_token) { await refresh(); return request(path, options, true); } throw e; }
+    catch (error) {
+      // No renovar la sesión ante un error de red, 403 o un fallo temporal del servidor.
+      if (error.status !== 401 || !session?.refresh_token) throw error;
+      const next = await refresh();
+      if (!next?.access_token) throw error;
+      return request(path, options, true);
+    }
   }
+  const needsRefresh = value => {
+    const expiresAt = Number(value?.expires_at || 0) * 1000;
+    return !expiresAt || expiresAt <= Date.now() + 60000;
+  };
   const user = () => session?.user || null;
   function status(message, bad = false) { const el = $('account-feedback'); if (el) { el.textContent = message; el.classList.toggle('bad', bad); } }
   function paint() {
@@ -81,6 +119,12 @@
     catch (e) { status(e.message, true); }
   }
   window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint };
-  async function init() { session = readSession(); if (session?.refresh_token) await refresh(); paint(); }
+  async function init() { session = readSession(); if (session?.refresh_token && needsRefresh(session)) await refresh(); paint(); }
+  window.addEventListener('storage', event => {
+    if (event.key === SESSION_KEY) {
+      session = readSession();
+      paint();
+    }
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
