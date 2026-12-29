@@ -80,19 +80,46 @@
     // registros completos y el siguiente ciclo vuelve a comparar contra la revisión remota.
     return clone(local);
   }
-  function mergeData(base, local, remote) {
-    if (!isObject(remote)) return clone(local);
-    if (!isObject(local)) return clone(remote);
-    if (!isObject(base)) {
-      const out = clone(remote);
-      for (const [k,v] of Object.entries(local)) {
-        if (Array.isArray(v) && Array.isArray(out[k])) out[k] = ENTITY_ARRAYS.has(k) ? mergeRecords([],v,out[k]) : mergeArrayUnion(v,out[k]);
-        else if (isObject(v) && isObject(out[k])) out[k] = mergeValue(undefined,v,out[k],k);
-        else if (out[k] === undefined) out[k] = clone(v);
-        else out[k] = clone(v);
+  const DEFAULTS = {
+    theme: 'dark',
+    units: 'kg',
+    analytics: 1,
+    'goals.weekly': 4,
+    'goals.targetWeight': 0,
+    'goals.targetOneRM': 0,
+    'goals.targetExercise': '',
+    'motivation.notifications': true,
+    'motivation.notifyTime': '08:00',
+    'motivation.lastDate': '',
+    'motivation.lastNotified': '',
+    'homePrefs.order': ['today','motivation','weekly','goals','records','recent'],
+    'homePrefs.hidden': []
+  };
+  function mergeInitial(local, remote, path='') {
+    if (local === undefined) return clone(remote);
+    if (remote === undefined) return clone(local);
+    if (equal(local,remote)) return clone(local);
+    if (Array.isArray(local) && Array.isArray(remote)) {
+      if (ENTITY_ARRAYS.has(path.split('.').pop())) return mergeRecords([],local,remote);
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS,path) && equal(local,DEFAULTS[path])) return clone(remote);
+      return mergeArrayUnion(local,remote);
+    }
+    if (isObject(local) && isObject(remote)) {
+      const out = {};
+      const keys = new Set([...Object.keys(local),...Object.keys(remote)]);
+      for (const k of keys) {
+        const v = mergeInitial(local[k],remote[k],path ? path+'.'+k : k);
+        if (v !== undefined) out[k] = v;
       }
       return out;
     }
+    if (Object.prototype.hasOwnProperty.call(DEFAULTS,path) && equal(local,DEFAULTS[path])) return clone(remote);
+    return clone(local);
+  }
+  function mergeData(base, local, remote) {
+    if (!isObject(remote)) return clone(local);
+    if (!isObject(local)) return clone(remote);
+    if (!isObject(base)) return mergeInitial(local,remote);
     return mergeValue(base,local,remote,'');
   }
   function readBase(uid) {
