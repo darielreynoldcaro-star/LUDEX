@@ -142,10 +142,12 @@ Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
 - Service Worker con respaldo de la caché anterior y recuperación de portada offline.
 - Versión del manifiesto y de la aplicación sincronizadas en 0.9.3.
 
-## LUDEX 0.9.4 · primera fase de cuentas (preparación)
-- Añade registro e inicio/cierre de sesión con Supabase Auth.
-- Crea perfiles con rol inicial `user`; el usuario puede solicitar el rol `creator`. El rol `admin` no se puede asignar desde el cliente.
-- Añade una acción manual y explícita para guardar una copia JSON de los datos locales en la cuenta. La copia local no se borra ni se reemplaza y las importaciones repetidas se deduplican mediante SHA-256.
-- Requiere ejecutar `LUDEX_SUPABASE_MIGRATION_0.9.4.sql` en Supabase antes de habilitar cuentas.
-- Esta fase no implementa todavía sincronización continua, marketplace, cartera, pagos ni retiros.
-- No publicar este paquete como versión oficial hasta completar pruebas de Supabase, autenticación, permisos y migración.
+## LUDEX 0.9.4 · cuentas y sincronización (candidato de pruebas)
+- Registro e inicio/cierre de sesión con Supabase Auth; perfiles con roles `user`, `creator` y `admin`. El rol de administrador se controla desde el servidor.
+- Copia manual local→cuenta y sincronización automática bidireccional al guardar, iniciar sesión, volver a tener conexión y cambiar de dispositivo.
+- Fusión de cambios por registro, control de revisiones, prevención de duplicados y conservación de datos locales cuando hay conflictos o fallos de red.
+- Historial en la nube de hasta 10 revisiones anteriores por cuenta; permite restaurar una copia y conserva la versión actual en el historial antes de hacerlo.
+- Las copias locales siguen siendo la fuente operativa sin conexión. La sincronización usa el proyecto Supabase existente y no requiere servicios adicionales de pago.
+- Migraciones relacionadas: `LUDEX_SUPABASE_MIGRATION_0.9.4.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.4_ACCOUNTS_HARDENING.sql`, `20261229052434_ludex_094_bidirectional_sync.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.4_SYNC_HISTORY.sql`.
+- Esta fase no implementa marketplace, cartera, pagos ni retiros.
+- Antes de publicar oficialmente deben completarse pruebas reales con dos dispositivos, recuperación de copias, modo offline y permisos.
