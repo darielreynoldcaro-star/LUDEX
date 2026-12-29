@@ -1,0 +1,52 @@
+/* LUDEX Marketplace · responsive */
+.market-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:12px;align-items:stretch;margin:10px 0 16px}
+.market-head h2{font-size:23px;margin:3px 0 5px}
+.market-wallet{display:flex;flex-direction:column;justify-content:center;gap:4px;background:linear-gradient(145deg,#1b2a1d,#111713);border:1px solid var(--line);border-radius:16px;padding:14px}
+.market-wallet small,.market-money-grid small{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em}
+.market-wallet strong{font-size:21px;color:var(--green)}
+.market-wallet span{font-size:12px;color:var(--muted)}
+.market-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,180px);gap:9px;margin:12px 0}
+.market-tools input,.market-tools select{min-width:0;width:100%;margin:0}
+.market-listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:11px;margin:12px 0 18px}
+.market-card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.market-card h3{font-size:17px;line-height:1.25;margin:1px 0}
+.market-card p{font-size:13px;line-height:1.5;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.market-card-top,.market-meta,.market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.market-level,.market-meta{font-size:11px;color:var(--muted)}
+.market-meta{margin-top:auto;padding-top:5px;flex-wrap:wrap}
+.market-card-bottom{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.market-card-bottom strong{font-size:16px;color:var(--green)}
+.market-card-bottom button{min-width:105px}
+.market-wallet-panel{margin:15px 0}
+.market-money-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.market-money-grid>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.market-money-grid b{display:block;font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.market-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.market-forms form{min-width:0;border-top:1px solid var(--line);padding-top:10px}
+.market-forms h4{margin:4px 0}
+.market-forms p,.market-publish p{font-size:12px;line-height:1.45}
+.market-forms input,.market-forms select{width:100%;min-width:0}
+.market-publish{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.market-publish summary{cursor:pointer;color:var(--green);font-weight:800;padding:7px 0}
+.market-publish form{margin-top:12px}
+.market-own-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.market-own-row>div{min-width:0}
+.market-own-row b,.market-own-row small{display:block;overflow-wrap:anywhere}
+.market-own-row small{font-size:11px;color:var(--muted);margin-top:3px}
+.market-own-row button{padding:8px 10px;min-height:36px;font-size:12px}
+.market-ledger-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.market-ledger-row small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.market-ledger-row b{color:var(--green);white-space:nowrap}
+.market-gate ul{padding-left:20px;color:var(--muted);line-height:1.8}
+#market-message{min-height:18px}
+@media(max-width:560px){
+ .market-head{grid-template-columns:1fr}
+ .market-wallet{display:grid;grid-template-columns:1fr 1fr}
+ .market-wallet small,.market-wallet strong{grid-column:1/-1}
+ .market-tools{grid-template-columns:1fr}
+ .market-forms{grid-template-columns:1fr}
+ .market-money-grid{grid-template-columns:1fr}
+ .market-own-row{grid-template-columns:minmax(0,1fr) auto}
+ .market-own-row .tag{justify-self:end}
+ .market-own-row button{grid-column:2}
+}
