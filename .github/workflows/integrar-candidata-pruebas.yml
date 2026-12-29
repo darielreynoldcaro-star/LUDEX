@@ -1,0 +1,80 @@
+name: Integrar candidata LUDEX 0.9.4 en pruebas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  integrar:
+    if: github.ref == 'refs/heads/test/ludex-0.9.4-accounts'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar rama de pruebas
+        uses: actions/checkout@v4
+        with:
+          ref: test/ludex-0.9.4-accounts
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verificar y extraer candidata 0.9.4
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("LUDEX_v094_CANDIDATA_CUENTAS.zip")
+          if not archive.is_file():
+              raise SystemExit("No se encontró el ZIP de LUDEX 0.9.4")
+
+          required = {
+              "app.js", "account.js", "config.js", "cloud.js",
+              "data.js", "index.html", "service-worker.js",
+              "styles.css", "manifest.webmanifest",
+              "LUDEX_SUPABASE_MIGRATION_0.9.4.sql"
+          }
+
+          with ZipFile(archive) as z:
+              names = set()
+              for info in z.infolist():
+                  p = Path(info.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Ruta no segura en ZIP: {info.filename}")
+                  if not info.is_dir():
+                      names.add(p.as_posix())
+              missing = required - names
+              if missing:
+                  raise SystemExit("Faltan archivos requeridos: " + ", ".join(sorted(missing)))
+
+              # Extrae únicamente archivos del paquete y conserva el ZIP, .github y la guía de pruebas.
+              for info in z.infolist():
+                  if info.is_dir():
+                      continue
+                  target = Path(info.filename)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(info) as src, target.open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+
+          print("Candidata 0.9.4 extraída; archivos requeridos verificados.")
+          PY
+
+      - name: Validar sintaxis JavaScript
+        run: |
+          node --check app.js
+          node --check account.js
+          node --check cloud.js
+          node --check service-worker.js
+
+      - name: Guardar integración en la rama de pruebas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No hay cambios que guardar."
+          else
+            git commit -m "Integrar LUDEX 0.9.4 en rama de pruebas"
+            git push origin HEAD:test/ludex-0.9.4-accounts
+          fi
