@@ -22,7 +22,7 @@ El diagnóstico solo puede informar errores detectables desde el navegador; no p
 - La copia inicial se guarda en public.ludex_user_data y no modifica los datos del dispositivo.
 - Las copias se deduplican en servidor por el contenido JSONB; se conserva compatibilidad con copias anteriores y se limita el tamaño a 5 MB.
 - La lectura de copias está restringida por RLS al propietario. La escritura se realiza mediante una función SECURITY DEFINER con search_path vacío.
-- Esta etapa ofrece copia del dispositivo a la cuenta; no debe presentarse como sincronización bidireccional automática.
+- La cuenta dispone de sincronización bidireccional automática, control de revisiones y hasta 10 copias anteriores restaurables. La copia local sigue funcionando sin conexión.
 
 ## Validación pendiente
 Esta carpeta es una candidata de pruebas, no una publicación oficial. Prueba el guardado de una copia, repítelo para verificar que no duplica, comprueba que los datos locales permanecen intactos, envía una sugerencia, verifica el diagnóstico de errores y abre LUDEX sin conexión después de haberla cargado una vez. No publiques esta candidata como oficial hasta completar estas pruebas.
