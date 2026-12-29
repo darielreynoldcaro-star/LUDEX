@@ -1540,13 +1540,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Rutinas, mensaje diario, 1RM, navegación Liquid Glass y caché/Safari reforzados.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas LUDEX y copia segura de datos; rutinas, 1RM, Liquid Glass y estabilidad PWA reforzada.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Rutinas, mensaje diario, 1RM, navegación Liquid Glass y caché/Safari reforzados.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Cuentas LUDEX y copia segura de datos; rutinas, 1RM, Liquid Glass y estabilidad PWA reforzada.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
   if($("motivation-notifications")) $("motivation-notifications").checked=m.notifications!==false;
