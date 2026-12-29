@@ -57,12 +57,14 @@
       $('account-form').onsubmit = async e => { e.preventDefault(); await signIn($('account-email').value, $('account-password').value); };
       $('account-register').onclick = () => signUp($('account-email').value, $('account-password').value);
     } else {
-      box.innerHTML = '<div class="account-summary"><b>' + escapeHtml(u.email || 'Cuenta LUDEX') + '</b><span class="muted" id="account-role">Consultando perfil…</span></div><p class="muted" id="account-sync-status" aria-live="polite">Preparando sincronización automática…</p><div class="row"><button class="primary" id="account-sync-now" type="button">Sincronizar ahora</button><button class="secondary" id="account-import" type="button">Guardar copia manual</button></div><div class="row"><button class="secondary" id="account-logout" type="button">Cerrar sesión</button><button class="secondary" id="account-creator" type="button">Activar perfil de creador</button></div><p class="muted">Los cambios se sincronizan cuando hay conexión. Sin internet, LUDEX sigue guardando tus datos en este dispositivo y los envía al reconectarse.</p>';
+      box.innerHTML = '<div class="account-summary"><b>' + escapeHtml(u.email || 'Cuenta LUDEX') + '</b><span class="muted" id="account-role">Consultando perfil…</span></div><p class="muted" id="account-sync-status" aria-live="polite">Preparando sincronización automática…</p><div class="row"><button class="primary" id="account-sync-now" type="button">Sincronizar ahora</button><button class="secondary" id="account-import" type="button">Guardar copia manual</button></div><div class="row"><button class="secondary" id="account-logout" type="button">Cerrar sesión</button><button class="secondary" id="account-creator" type="button">Activar perfil de creador</button></div><div class="account-history"><h3>Historial de copias en la nube</h3><p class="muted">LUDEX conserva hasta 10 versiones anteriores. Puedes restaurar una versión sin borrar las demás copias guardadas.</p><button class="secondary" id="account-history-refresh" type="button">Ver versiones guardadas</button><div id="account-history-list" aria-live="polite"></div></div><p class="muted">Los cambios se sincronizan cuando hay conexión. Sin internet, LUDEX sigue guardando tus datos en este dispositivo y los envía al reconectarse.</p>';
       $('account-sync-now').onclick = () => window.LUDEX_SYNC?.syncNow(true);
       $('account-import').onclick = importLocal;
       $('account-logout').onclick = signOut;
       $('account-creator').onclick = requestCreator;
+      $('account-history-refresh').onclick = loadHistory;
       loadProfile();
+      loadHistory();
       window.LUDEX_SYNC?.start(u.id);
     }
   }
@@ -96,6 +98,54 @@
       status(result?.already_imported ? 'Esta copia ya estaba guardada. No se duplicó.' : 'Copia manual guardada. La sincronización automática continúa activa.');
     } catch (e) { status(e.message, true); }
     finally { btn.disabled = false; }
+  }
+  async function loadHistory() {
+    const root = $('account-history-list');
+    if (!root || !user()) return;
+    root.textContent = 'Cargando versiones guardadas…';
+    try {
+      const rows = await authed('/rest/v1/rpc/ludex_list_sync_history', { method: 'POST', body: '{}' });
+      root.textContent = '';
+      if (!Array.isArray(rows) || !rows.length) {
+        root.textContent = 'Todavía no hay versiones anteriores. Se crearán automáticamente cuando cambien tus datos sincronizados.';
+        return;
+      }
+      rows.forEach(row => {
+        const item = document.createElement('div');
+        item.className = 'history-version';
+        const info = document.createElement('span');
+        const date = row.created_at ? new Date(row.created_at).toLocaleString() : 'Fecha no disponible';
+        info.textContent = 'Revisión ' + row.revision + ' · ' + date + ' · ' + (row.routines || 0) + ' rutinas · ' + (row.workouts || 0) + ' entrenamientos';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = 'Restaurar';
+        button.onclick = () => restoreHistory(Number(row.revision), button);
+        item.append(info, button);
+        root.append(item);
+      });
+    } catch (e) {
+      root.textContent = 'No se pudo cargar el historial: ' + (e.message || 'Error de conexión.');
+    }
+  }
+  async function restoreHistory(revision, button) {
+    if (!Number.isInteger(revision) || !confirm('¿Restaurar la revisión ' + revision + '? Los datos actuales se guardarán también como una versión anterior antes de restaurar.')) return;
+    try {
+      button.disabled = true;
+      status('Restaurando copia de la nube…');
+      const result = await authed('/rest/v1/rpc/ludex_restore_sync_revision', {
+        method: 'POST',
+        body: JSON.stringify({ p_revision: revision })
+      });
+      if (!result?.ok || !window.LUDEX_SYNC?.acceptSnapshot) throw new Error('El servidor no devolvió una copia restaurable.');
+      await window.LUDEX_SYNC.acceptSnapshot(result.payload, result.revision);
+      status('Copia restaurada correctamente. Tus datos actuales también quedaron conservados en el historial.');
+      await loadHistory();
+    } catch (e) {
+      status(e.message || 'No se pudo restaurar la copia.', true);
+    } finally {
+      button.disabled = false;
+    }
   }
   async function requestCreator() {
     try { await authed('/rest/v1/rpc/request_ludex_creator', { method: 'POST', body: '{}' }); status('Perfil de creador activado correctamente.'); await loadProfile(); }
