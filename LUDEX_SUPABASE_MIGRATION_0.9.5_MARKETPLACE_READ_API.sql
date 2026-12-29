@@ -52,7 +52,7 @@ $function$;
 create or replace function public.ludex_my_marketplace_data()
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path=''
 as $function$
