@@ -15,13 +15,17 @@
     if (!configured()) throw new Error('La conexión con LUDEX no está configurada.');
     const res = await fetch(base + path, { ...options, headers: { ...headers(auth), ...(options.headers || {}) } });
     let data = {}; try { data = await res.json(); } catch (_) {}
-    if (!res.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').');
+    if (!res.ok) { const error = new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').'); error.status = res.status; throw error; }
     return data;
   }
   async function refresh() {
     if (!session?.refresh_token) return null;
     try { const next = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) }, false); storeSession(next); return next; }
-    catch (_) { storeSession(null); return null; }
+    catch (e) {
+      // No cerrar la sesión por un corte de internet: la app debe seguir siendo usable offline.
+      if ([400,401,403].includes(e?.status)) storeSession(null);
+      return null;
+    }
   }
   async function authed(path, options = {}) {
     try { return await request(path, options, true); }
