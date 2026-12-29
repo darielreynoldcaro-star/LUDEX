@@ -3,7 +3,7 @@
   'use strict';
   const BASE_PREFIX = 'ludex_sync_base_v1:';
   const OWNER_KEY = 'ludex_sync_owner_v1';
-  const ENTITY_ARRAYS = new Set(['custom','routines','workouts','runs','prs','bodyLogs','suggestions']);
+  const ENTITY_ARRAYS = new Set(['custom','routines','workouts','runs','prs','bodyLogs','suggestions','items','sets']);
   const MAX_BYTES = 4700000;
   let userId = null, busy = false, timer = null, needsSync = false, applying = false, retryDelay = 4000;
   const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
