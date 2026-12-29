@@ -28,6 +28,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
+          import re
           import shutil
 
           archive = Path("LUDEX_v094_CANDIDATA_CUENTAS.zip")
@@ -63,7 +64,39 @@ jobs:
                   with z.open(info) as src, target.open("wb") as dst:
                       shutil.copyfileobj(src, dst)
 
-          print("Candidata 0.9.4 extraída; archivos requeridos verificados.")
+          # La sincronización bidireccional se añadió después de crear el ZIP original.
+          # Conserva el motor ya integrado en la rama y vuelve a enlazarlo si el ZIP
+          # anterior reemplaza index.html o service-worker.js.
+          if not Path("sync.js").is_file():
+              raise SystemExit("Falta sync.js: no se puede integrar la candidata sin el motor de sincronización.")
+
+          index_path = Path("index.html")
+          html = index_path.read_text(encoding="utf-8")
+          script = '<script src="sync.js"></script>'
+          if script not in html:
+              anchor = '<script src="account.js"></script>'
+              if anchor not in html:
+                  raise SystemExit("No se encontró el punto de carga de account.js en index.html.")
+              html = html.replace(anchor, anchor + "\n    " + script, 1)
+          html = html.replace(r'\\n    <script src="sync.js"></script>', "\n    " + script)
+          index_path.write_text(html, encoding="utf-8")
+
+          sw_path = Path("service-worker.js")
+          sw = sw_path.read_text(encoding="utf-8")
+          if '"./sync.js"' not in sw:
+              anchor = '"./account.js",'
+              if anchor not in sw:
+                  raise SystemExit("No se encontró account.js en la caché crítica del Service Worker.")
+              sw = sw.replace(anchor, anchor + ' "./sync.js",', 1)
+          sw = re.sub(
+              r'const CACHE_NAME = "[^"]+";',
+              'const CACHE_NAME = "ludex-shell-v094-sync5";',
+              sw,
+              count=1
+          )
+          sw_path.write_text(sw, encoding="utf-8")
+
+          print("Candidata integrada con motor bidireccional y caché offline completa.")
           PY
 
       - name: Validar sintaxis JavaScript y carga del motor de sincronización
@@ -75,6 +108,7 @@ jobs:
           node --check service-worker.js
           test -s sync.js
           grep -q '<script src="sync.js"></script>' index.html
+          grep -q '"./sync.js"' service-worker.js
 
       - name: Guardar integración en la rama de pruebas
         run: |
