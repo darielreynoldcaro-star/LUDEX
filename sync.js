@@ -82,6 +82,7 @@
   }
   const DEFAULTS = {
     theme: 'dark',
+    accent: 'green',
     units: 'kg',
     analytics: 1,
     'goals.weekly': 4,
