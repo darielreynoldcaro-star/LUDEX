@@ -41,6 +41,7 @@
     const routines = window.LUDEX_APP_DATA?.()?.routines || [];
     return `
       <article class="panel"><h3>Mis publicaciones</h3><p class="muted">Publica tus programas, controla su visibilidad y consulta las ventas.</p><div id="market-mine"></div>
+        ${routines.length?'': '<p class="muted">Primero crea y guarda una rutina en «Mis rutinas» para poder publicarla.</p>'}
         <details class="market-publish"><summary>＋ Publicar una rutina</summary>
           <form id="market-publish-form" class="form">
             <label>Rutina de mi biblioteca<select name="routine_id" required><option value="">Selecciona una rutina</option>${routines.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('')}</select></label>
@@ -77,9 +78,10 @@
     const isCreator=['creator','admin'].includes(profile?.role);
     root.innerHTML=marketHeader()+(
       user() ? walletPanel() : '<article class="panel market-gate"><h3>Únete a la comunidad</h3><p class="muted">Puedes explorar el Mercado sin iniciar sesión. Para comprar o publicar necesitas una cuenta LUDEX.</p><button class="secondary" data-market="login">Iniciar sesión o crear cuenta</button></article>'
-    )+(isCreator?sellerPanel():'')+(user()?purchasesPanel():'');
+    )+(isCreator?sellerPanel():'')+(user()?purchasesPanel():'')+(user()?'<article class="panel"><h3>Movimientos recientes</h3><div id="market-ledger"></div></article>':'');
     renderListings();
     if(isCreator)renderMine();
+    if(user())renderLedger();
     bindForms();
   }
   function renderListings() {
@@ -104,14 +106,15 @@
   function renderMine() {
     const host=$('market-mine'); if(!host)return;
     const rows=myData.listings||[];
-    host.innerHTML=rows.length?rows.map(x=>`<div class="market-own-row"><div><b>${esc(x.title)}</b><small>${esc(x.category)} · ${money(x.price_credits)} · ${x.sales_count||0} ventas</small></div><span class="tag">${esc(x.status)}</span><button class="secondary" data-market="toggle-listing" data-id="${x.id}" data-status="${x.status==='published'?'paused':'published'}">${x.status==='published'?'Pausar':'Publicar'}</button></div>`).join(''):'<div class="empty">Todavía no has publicado ninguna rutina.</div>';
+    host.innerHTML=rows.length?rows.map(x=>`<div class="market-own-row"><div><b>${esc(x.title)}</b><small>${esc(x.category)} · ${money(x.price_credits)} · ${x.sales_count||0} ventas</small></div><span class="tag">${esc(x.status)}</span>${x.status==='removed'?'<span class="muted">Retirada por administración</span>':`<button class="secondary" data-market="toggle-listing" data-id="${x.id}" data-status="${x.status==='published'?'paused':'published'}">${x.status==='published'?'Pausar':'Publicar'}</button>`}</div>`).join(''):'<div class="empty">Todavía no has publicado ninguna rutina.</div>';
   }
   function renderLedger() {
     const host=$('market-ledger'); if(!host)return;
     const rows=myData.ledger||[];
     host.innerHTML=rows.length?rows.map(x=>{
       const delta=Number(x.delta_balance||0),available=Number(x.delta_available||0),pending=Number(x.delta_pending||0);
-      return '<div class="market-ledger-row"><span>'+esc(x.note||x.kind)+'</span><b>'+((delta+available)>0?'+':'')+money(delta+available)+'</b><small>'+new Date(x.created_at).toLocaleDateString('es')+(pending?' · Pendiente '+money(pending):'')+'</small></div>';
+      const amount=x.kind==='withdrawal_requested'?available:x.kind==='withdrawal_paid'?pending:delta+available+pending;
+      return '<div class="market-ledger-row"><span>'+esc(x.note||x.kind)+'</span><b>'+((amount>0)?'+':'')+money(amount)+'</b><small>'+new Date(x.created_at).toLocaleDateString('es')+(pending&&x.kind!=='withdrawal_paid'?' · Pendiente '+money(pending):'')+'</small></div>';
     }).join(''):'<p class="muted">Aquí aparecerán tus recargas, compras, ventas y retiros.</p>';
   }
   function bindForms() {
@@ -181,16 +184,20 @@
   async function buy(id) {
     if(!user()){say('Inicia sesión para comprar o descargar rutinas.',true);return;}
     const listing=listings.find(x=>x.id===id);
-    if(listing&&!confirm(Number(listing.price_credits)===0?'¿Añadir esta rutina gratuita a tu biblioteca?':'¿Comprar "'+listing.title+'" por '+money(listing.price_credits)+'? El 80% corresponde al creador y el 20% a LUDEX.'))return;
+    const alreadyOwned=(myData.purchases||[]).some(x=>x.listing_id===id);
+    if(listing&&!alreadyOwned&&!confirm(Number(listing.price_credits)===0?'¿Añadir esta rutina gratuita a tu biblioteca?':'¿Comprar "'+listing.title+'" por '+money(listing.price_credits)+'? El 80% corresponde al creador y el 20% a LUDEX.'))return;
     try{
-      say('Procesando compra segura…');
+      say(alreadyOwned?'Recuperando la rutina adquirida…':'Procesando compra segura…');
       const data=await api('/rest/v1/rpc/ludex_purchase_routine',{method:'POST',body:JSON.stringify({p_listing_id:id})});
       if(!data?.routine)throw new Error('No se recibió el contenido de la rutina. Actualiza el Mercado y revisa Mis compras.');
       const added=importPurchasedRoutine(data,id);
       say(data.already_owned?'Ya tenías esta rutina. Se verificó tu acceso.':(added?'Compra completada. La rutina se añadió a Mis rutinas.':'La rutina ya estaba en tu biblioteca.'));
       await loadData();renderShell();
       if(added)window.LUDEX_SHOW_ROUTINE_TAB?.('mine');
-    }catch(err){say(err.message||'No se pudo completar la compra.',true);}
+    }catch(err){
+      const msg=err.message||'No se pudo completar la compra.';
+      say(msg.includes('SALDO_INSUFICIENTE')?'Saldo insuficiente. Solicita una recarga o pide créditos de prueba a administración.':msg,true);
+    }
   }
   async function restorePurchase(listingId) {
     const purchase=(myData.purchases||[]).find(x=>x.listing_id===listingId);
