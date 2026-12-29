@@ -1569,13 +1569,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática entre dispositivos, uso sin conexión y protección de datos locales.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática, historial de 10 copias en la nube, restauración segura y uso sin conexión.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática entre dispositivos, uso sin conexión y protección de datos locales.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Sincronización automática, historial de 10 copias en la nube, restauración segura y uso sin conexión.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
   if($("motivation-notifications")) $("motivation-notifications").checked=m.notifications!==false;
