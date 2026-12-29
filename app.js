@@ -159,16 +159,19 @@ window.LUDEX_APPLY_SYNC = (incoming) => {
   return true;
 };
 function ensureSyncIds() {
+  let changed = false;
   (db.routines || []).forEach((routine) => {
-    if (!routine.id) routine.id = "r" + Date.now() + Math.random().toString(36).slice(2,7);
-    (routine.items || []).forEach((item,index) => { if (!item.id) item.id = routine.id + "-i" + index; });
+    if (!routine.id) { routine.id = "r" + Date.now() + Math.random().toString(36).slice(2,7); changed = true; }
+    (routine.items || []).forEach((item,index) => { if (item && typeof item === "object" && !item.id) { item.id = routine.id + "-i" + index; changed = true; } });
   });
   (db.workouts || []).forEach((workout) => {
-    if (!workout.id) workout.id = "w" + Date.now() + Math.random().toString(36).slice(2,7);
-    (workout.sets || []).forEach((set,index) => { if (!set.id) set.id = workout.id + "-s" + index; });
+    if (!workout.id) { workout.id = "w" + Date.now() + Math.random().toString(36).slice(2,7); changed = true; }
+    (workout.sets || []).forEach((set,index) => { if (set && typeof set === "object" && !set.id) { set.id = workout.id + "-s" + index; changed = true; } });
   });
-  (db.bodyLogs || []).forEach((entry,index) => { if (!entry.id) entry.id = String(entry.date || "body") + "-b" + index; });
+  (db.bodyLogs || []).forEach((entry,index) => { if (entry && typeof entry === "object" && !Array.isArray(entry) && !entry.id) { entry.id = String(entry.date || "body") + "-b" + index; changed = true; } });
+  return changed;
 }
+if (ensureSyncIds()) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} }
 function save() {
   try {
     ensureSyncIds();
