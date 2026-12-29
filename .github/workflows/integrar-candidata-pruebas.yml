@@ -1,7 +1,9 @@
 name: Integrar candidata LUDEX 0.9.4 en pruebas
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - test/ludex-0.9.4-accounts
 
 permissions:
   contents: write
