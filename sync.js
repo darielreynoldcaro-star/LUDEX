@@ -208,9 +208,9 @@
     if (!local) { setStatus('Preparando los datos locales…'); return; }
     const bytes = new TextEncoder().encode(JSON.stringify(local)).length;
     if (bytes > MAX_BYTES) { setStatus('Los datos superan el límite de sincronización de 5 MB. Siguen guardados en este dispositivo.',true); return; }
+    if (!(await baseStorageReady(bytes))) { setStatus('Este navegador no permite guardar de forma segura la base de sincronización. Tus datos siguen guardados localmente.',true); return; }
     busy = true; needsSync = false;
     if (manual) setStatus('Sincronizando…');
-    if (!(await baseStorageReady(bytes))) { setStatus('Este navegador no permite guardar de forma segura la base de sincronización. Tus datos siguen guardados localmente.',true); return; }
     let base = await readBase(userId);
     let expected = base?.revision ?? 0;
     let merged = local;
