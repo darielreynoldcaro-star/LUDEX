@@ -1,4 +1,4 @@
-name: Preparar LUDEX 0.9.6 · paquete de pruebas GitHub
+name: Preparar LUDEX 0.9.8 · paquete de pruebas GitHub
 
 on:
   push:
@@ -29,20 +29,20 @@ jobs:
           test -s dist/marketplace.js
           test -s dist/marketplace.css
           grep -F 'VER = "0.9.6"' dist/app.js
-          grep -F 'const CACHE_NAME = "ludex-shell-v096";' dist/service-worker.js
+          grep -F 'const CACHE_NAME = "ludex-shell-v098";' dist/service-worker.js
           grep -F 'backdrop-filter:blur(30px)' dist/styles.css
-          cd dist && zip -qr ../LUDEX_v0.9.6_TEST.zip .
+          cd dist && zip -qr ../LUDEX_v0.9.8_TEST.zip .
 
       - name: Guardar paquete de pruebas
         uses: actions/upload-artifact@v4
         with:
-          name: LUDEX-v0.9.6-TEST
-          path: LUDEX_v0.9.6_TEST.zip
+          name: LUDEX-v0.9.8-TEST
+          path: LUDEX_v0.9.8_TEST.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Resumen
         run: |
-          echo "## LUDEX 0.9.6 · paquete de pruebas preparado" >> "$GITHUB_STEP_SUMMARY"
+          echo "## LUDEX 0.9.8 · paquete de pruebas preparado" >> "$GITHUB_STEP_SUMMARY"
           echo "Código y paquete guardados desde la rama test/ludex-0.9.4-accounts." >> "$GITHUB_STEP_SUMMARY"
           echo "No se despliega sobre GitHub Pages oficial ni se modifica main." >> "$GITHUB_STEP_SUMMARY"
