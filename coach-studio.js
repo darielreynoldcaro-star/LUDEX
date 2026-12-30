@@ -53,6 +53,9 @@
       const isCoach = ['creator','admin'].includes(profile?.role);
       $('coach-program-panel').hidden = !isCoach;
       $('coach-assignment-panel').hidden = !isCoach;
+      $('coach-invite-create').hidden = !isCoach;
+      $('coach-invites').hidden = !isCoach;
+      $('coach-clients').hidden = !isCoach;
       fillRoutineOptions();
       if (isCoach) {
         const id = encodeURIComponent(uid());
