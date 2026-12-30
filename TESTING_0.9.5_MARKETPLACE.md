@@ -2,6 +2,8 @@
 
 Esta guía corresponde únicamente a la rama `test/ludex-0.9.4-accounts`. No es una publicación oficial.
 
+El preview automático necesita los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en la configuración de Actions del repositorio. No pegues esos valores en conversaciones ni en archivos.
+
 ## Flujo comprador
 1. Inicia sesión con una cuenta LUDEX.
 2. Abre **Rutinas → Mercado**. El catálogo público se puede explorar sin iniciar sesión.
