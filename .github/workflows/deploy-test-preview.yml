@@ -1,4 +1,4 @@
-name: Deploy LUDEX 0.9.5 · preview Cloudflare
+name: Preparar LUDEX 0.9.6 · paquete de pruebas GitHub
 
 on:
   push:
@@ -8,17 +8,18 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
-  deploy-preview:
+  build-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout rama de pruebas
+      - name: Descargar rama de pruebas
         uses: actions/checkout@v4
         with:
           ref: test/ludex-0.9.4-accounts
 
-      - name: Preparar archivos estáticos
+      - name: Preparar y validar paquete web
         run: |
           mkdir -p dist
           cp index.html app.js data.js styles.css marketplace.css marketplace.js service-worker.js manifest.webmanifest account.js sync.js config.js cloud.js admin.html dist/
@@ -27,24 +28,21 @@ jobs:
           test -s dist/index.html
           test -s dist/marketplace.js
           test -s dist/marketplace.css
-          grep -F 'VER = "0.9.5"' dist/app.js
-          grep -F 'const CACHE_NAME = "ludex-shell-v095";' dist/service-worker.js
+          grep -F 'VER = "0.9.6"' dist/app.js
+          grep -F 'const CACHE_NAME = "ludex-shell-v096";' dist/service-worker.js
+          grep -F 'backdrop-filter:blur(30px)' dist/styles.css
+          cd dist && zip -qr ../LUDEX_v0.9.6_TEST.zip .
 
-      - name: Publicar preview en Cloudflare Pages
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Guardar paquete de pruebas
+        uses: actions/upload-artifact@v4
+        with:
+          name: LUDEX-v0.9.6-TEST
+          path: LUDEX_v0.9.6_TEST.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Resumen
         run: |
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "::warning::No se publicó el preview: faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
-            echo "Preview pendiente: configura los secretos de Cloudflare Pages para este repositorio." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          npm install --global wrangler@4
-          set -o pipefail
-          wrangler pages deploy dist --project-name=ludex-78 --branch=test/ludex-0.9.4-accounts 2>&1 | tee /tmp/ludex-pages-deploy.log
-          URL=$(grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' /tmp/ludex-pages-deploy.log | tail -1 || true)
-          if [ -n "$URL" ]; then
-            echo "## LUDEX 0.9.5 · Preview listo" >> "$GITHUB_STEP_SUMMARY"
-            echo "$URL" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "## LUDEX 0.9.6 · paquete de pruebas preparado" >> "$GITHUB_STEP_SUMMARY"
+          echo "Código y paquete guardados desde la rama test/ludex-0.9.4-accounts." >> "$GITHUB_STEP_SUMMARY"
+          echo "No se despliega sobre GitHub Pages oficial ni se modifica main." >> "$GITHUB_STEP_SUMMARY"
