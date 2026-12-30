@@ -2025,3 +2025,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .coach-exercise-row { grid-template-columns:52px minmax(0,1fr); }
   .coach-exercise-thumb { width:52px; height:52px; }
 }
+
+
+/* LUDEX Coach Studio */
+#rt-coach { display:grid; gap:14px; }
+#rt-coach .panel { min-width:0; }
+#coach-program-routines { min-height:112px; }
+#coach-program-routines option { padding:7px; }
+.coach-code { font-family:ui-monospace,monospace; overflow-wrap:anywhere; padding:10px; border:1px dashed var(--green); border-radius:10px; color:var(--green); }
+#coach-invites .item button { margin-top:9px; }
+#coach-progress .item,#coach-assignments .item { border-color:rgba(140,240,68,.22); }
