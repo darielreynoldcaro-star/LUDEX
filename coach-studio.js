@@ -100,7 +100,7 @@
   $('coach-redeem-form').onsubmit = async e => {
     e.preventDefault();
     const code=$('coach-redeem-code').value.trim();
-    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(code)) return feedback('Introduce un código de invitación válido.',true);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) return feedback('Introduce un código de invitación válido.',true);
     try {
       await api('/rest/v1/rpc/redeem_ludex_coach_invite',{method:'POST',body:JSON.stringify({p_code:code})});
       $('coach-redeem-code').value='';
