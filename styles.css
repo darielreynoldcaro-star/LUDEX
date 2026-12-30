@@ -2222,3 +2222,11 @@ body:not(.light) .bottom-nav {
 
 .home-pr-line strong{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
 .home-pr-line .home-one-rm{font-size:10px;line-height:1.25;font-weight:750;color:var(--muted);white-space:normal}
+
+
+/* LUDEX 0.9.14 — el temporizador siempre queda por encima de la navegación inferior */
+.rest-panel.fixed {
+  z-index: 60 !important;
+  bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  max-width: min(826px, calc(100% - 24px)) !important;
+}

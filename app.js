@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.9.13",
+  VER = "0.9.14",
   LB = 2.20462;
 const G = [
   "Pecho",
@@ -1450,9 +1450,10 @@ function addTpl(t) {
 function showRt(t) {
   if (!["mine", "tpl", "market"].includes(t)) t = "mine";
   window.rtChosen = 1;
-  $("rt-mine").hidden = t !== "mine";
-  $("rt-tpl").hidden = t !== "tpl";
-  $("rt-market").hidden = t !== "market";
+  const panes = { mine: $("rt-mine"), tpl: $("rt-tpl"), market: $("rt-market") };
+  Object.entries(panes).forEach(([name, pane]) => {
+    if (pane) pane.hidden = name !== t;
+  });
   document.querySelectorAll("#rt-tabs [data-rt]").forEach((b) => {
     const active = b.dataset.rt === t;
     b.classList.toggle("on", active);
@@ -1461,28 +1462,37 @@ function showRt(t) {
   try {
     if (t === "tpl") renderTpl();
     else if (t === "market") {
-      if (window.LUDEX_MARKET?.render) window.LUDEX_MARKET.render();
-      else {
-        const root = $("market-root");
-        if (root) root.innerHTML = '<article class="panel" role="status"><h3>Preparando el Mercado…</h3><p class="muted">Vuelve a intentarlo en unos segundos.</p></article>';
+      const root = $("market-root");
+      if (typeof window.LUDEX_MARKET?.render === "function") {
+        const pending = window.LUDEX_MARKET.render();
+        if (pending && typeof pending.catch === "function") pending.catch((error) => {
+          console.error("LUDEX market render failed:", error);
+          if (root) root.innerHTML = '<article class="panel" role="alert"><h3>No se pudo abrir el Mercado</h3><p class="muted">Inténtalo de nuevo cuando la conexión esté disponible.</p><button type="button" class="secondary" data-market="retry">Reintentar</button></article>';
+        });
+      } else if (root) {
+        root.innerHTML = '<article class="panel" role="status"><h3>Preparando el Mercado…</h3><p class="muted">El módulo todavía no está listo.</p><button type="button" class="secondary" data-market="retry">Reintentar</button></article>';
       }
     } else renderRoutines();
   } catch (error) {
     console.error("LUDEX routines tab error:", t, error);
+    const root = t === "market" ? $("market-root") : panes[t];
+    if (root) root.innerHTML = '<article class="panel" role="alert"><h3>No se pudo abrir esta sección</h3><p class="muted">Vuelve a intentarlo.</p></article>';
     toast("No se pudo abrir esta pestaña. Inténtalo otra vez.");
   }
 }
 function renderTpl() {
   const T = (id) => TPL.find((t) => t.id === id);
-  $("prog-list").innerHTML = PROG.map((p, i) => `<article class="item"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><p>${Object.keys(p.days).map((k) => DAY3[k] + " " + T(p.days[k]).n).join(" · ")}</p><div class="item-actions"><button class="primary" data-p="${i}">Aplicar a mi semana</button></div></article>`).join("");
-  $("tpl-list").innerHTML = TPL.map((t) => `<article class="item"><div class="ihead"><h3>${esc(t.n)}</h3><span class="tag">${t.lv}</span></div><p>${esc(t.d)}</p><details><summary>${tplItems(t).length} ejercicios</summary>${tplItems(t).map((i) => `<div class="hrow"><span>${esc((ex(i.ex) || {}).name || i.ex)}</span><span>${i.sets} × ${i.reps}</span><i></i></div>`).join("")}</details><div class="item-actions"><button class="primary" data-t="${t.id}" data-a="go">Entrenar ahora</button><button class="secondary" data-t="${t.id}" data-a="add">Añadir a mis rutinas</button></div></article>`).join("");
+  const programs = $("prog-list"), templates = $("tpl-list");
+  if (programs) programs.innerHTML = PROG.map((p, i) => `<article class="item"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><p>${Object.keys(p.days).map((k) => DAY3[k] + " " + (T(p.days[k])?.n || "Rutina")).join(" · ")}</p><div class="item-actions"><button type="button" class="primary" data-p="${i}">Aplicar a mi semana</button></div></article>`).join("");
+  if (templates) templates.innerHTML = TPL.map((t) => `<article class="item"><div class="ihead"><h3>${esc(t.n)}</h3><span class="tag">${esc(t.lv)}</span></div><p>${esc(t.d)}</p><details><summary>${tplItems(t).length} ejercicios</summary>${tplItems(t).map((i) => `<div class="hrow"><span>${esc((ex(i.ex) || {}).name || i.ex)}</span><span>${i.sets} × ${i.reps}</span><i></i></div>`).join("")}</details><div class="item-actions"><button type="button" class="primary" data-t="${t.id}" data-a="go">Entrenar ahora</button><button type="button" class="secondary" data-t="${t.id}" data-a="add">Añadir a mis rutinas</button></div></article>`).join("");
 }
-$("rt-tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-rt]");
+$("rt-tabs")?.addEventListener("click", (e) => {
+  const b = e.target.closest("#rt-tabs [data-rt]");
   if (!b) return;
   e.preventDefault();
+  e.stopPropagation();
   showRt(b.dataset.rt);
-});
+}, true);
 $("rt-tpl").onclick = (e) => {
   const b = e.target.closest("[data-t],[data-p]"); if (!b) return;
   if (b.dataset.p != null) {
@@ -1628,7 +1638,7 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Navegación sin saltos de página, rutinas y Mercado más resistentes a conexiones lentas.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Navegación estable, acceso reforzado a Rutinas y Mercado, y temporizador visible sobre la barra inferior.";
   drawCard();
 }
 function fillSettings() {
