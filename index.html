@@ -103,7 +103,7 @@
             id="pick-q"
             placeholder="Buscar ejercicio…"
             aria-label="Buscar ejercicio"
-          /><select id="pick-g" aria-label="Grupo muscular"></select>
+          /><select id="pick-g" aria-label="Grupo muscular"></select><select id="pick-category" aria-label="Categoría de ejercicio"><option value="Todos">Todas las categorías</option></select>
           <div id="pick-list" class="picklist"></div><div id="pick-new" class="form" hidden><h3>Nuevo ejercicio</h3><label for="pn-name">Nombre</label><input id="pn-name"><label for="pn-muscle">Grupo muscular</label><select id="pn-muscle"></select><label for="pn-equip">Equipamiento</label><select id="pn-equip"></select><div class="row"><button class="primary" id="pn-save" type="button">Guardar y añadir</button><button class="secondary" id="pn-cancel" type="button">Cancelar</button></div></div>
           <div class="row">
             <button class="primary" id="save-routine">Guardar rutina</button
@@ -122,6 +122,7 @@
           aria-label="Buscar ejercicio"
         />
         <div class="chips" id="muscle-filters"></div>
+        <select id="exercise-category-filter" aria-label="Categoría de entrenamiento"><option value="Todos">Todas las categorías</option></select>
         <select id="eq-filter" aria-label="Equipamiento"></select>
         <div id="library-list" class="stack"></div>
         <article class="panel form">
@@ -157,7 +158,7 @@
         </div>
         <div id="train-live" hidden>
           <div class="panel form">
-            <input id="s-name" aria-label="Nombre de la sesión" /><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
+            <input id="s-name" aria-label="Nombre de la sesión" /><p id="session-format" class="muted" aria-live="polite"></p><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
             <div class="sstats">
               <div>
                 <small>Tiempo</small><strong id="elapsed">00:00</strong>
