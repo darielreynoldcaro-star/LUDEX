@@ -1,0 +1,45 @@
+name: Validar LUDEX Coach Studio
+
+on:
+  push:
+    branches:
+      - test/ludex-0.9.4-accounts
+    paths:
+      - "app.js"
+      - "data.js"
+      - "coach-catalog.js"
+      - "index.html"
+      - "styles.css"
+      - "service-worker.js"
+      - ".github/workflows/coach-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis JavaScript
+        run: |
+          node --check data.js
+          node --check coach-catalog.js
+          node --check app.js
+          node --check marketplace.js
+      - name: Comprobar integridad básica del HTML y recursos offline
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text()
+          sw = Path("service-worker.js").read_text()
+          assert html.index('src="coach-catalog.js"') < html.index('src="app.js"')
+          assert 'id="routine-format"' in html
+          assert 'id="pick-category"' in html
+          assert '"./coach-catalog.js"' in sw
+          print("HTML y caché offline: OK")
+          PY
