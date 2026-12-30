@@ -1492,9 +1492,11 @@ function showRt(t) {
   $("rt-mine").hidden = t !== "mine";
   $("rt-tpl").hidden = t !== "tpl";
   $("rt-market").hidden = t !== "market";
+  $("rt-coach").hidden = t !== "coach";
   document.querySelectorAll("#rt-tabs [data-rt]").forEach((b) => b.classList.toggle("on", b.dataset.rt === t));
   if (t === "tpl") renderTpl();
   else if (t === "market") window.LUDEX_MARKET?.render();
+  else if (t === "coach") window.LUDEX_COACH?.render();
   else renderRoutines();
 }
 function renderTpl() {
