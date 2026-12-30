@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.9.10",
+  VER = "0.9.11",
   LB = 2.20462;
 const G = [
   "Pecho",
