@@ -1,9 +1,9 @@
-name: Validar LUDEX 0.9.11 · rediseño
+name: Validar LUDEX 0.9.12 · rediseño
 
 on:
   push:
     branches:
-      - work/ludex-0.9.11-redesign
+      - work/ludex-0.9.12-redesign
   workflow_dispatch:
 
 permissions:
@@ -26,8 +26,8 @@ jobs:
           done
       - name: Validar versión y estructura
         run: |
-          grep -F 'VER = "0.9.11"' app.js
-          grep -F 'ludex-shell-v0911-fix2' service-worker.js
+          grep -F 'VER = "0.9.12"' app.js
+          grep -F 'ludex-shell-v0912-fix2' service-worker.js
           grep -F 'function scrollAppTop()' app.js
           grep -F 'async function healthInfo()' app.js
           grep -F 'LUDEX health panel render failed' app.js
