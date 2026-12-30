@@ -24,3 +24,11 @@ Esta actualización es de experiencia visual y accesibilidad. Conserva los flujo
 - Se estrecha ligeramente la barra Liquid Glass y se mantiene centrada.
 - Se amplían los iconos, etiquetas y áreas de los cinco controles para mejorar su lectura y pulsación.
 - Se renueva la caché de la PWA para evitar que Safari conserve la hoja de estilos anterior.
+
+
+## LUDEX 0.9.11 · Coach Studio (primera entrega)
+- Catálogo ampliado con movimientos de CrossFit, halterofilia, powerlifting, funcional, strongman, cardio, core y movilidad.
+- Constructor con formatos tradicionales, superseries, triseries, series gigantes, circuitos, AMRAP, EMOM, E2MOM, Tabata, For Time, HIIT, Ladder e híbrido.
+- Configuración de rondas, trabajo y descanso guardada en cada rutina.
+- Ejercicios personalizados con enlace HTTPS a imagen o demostración.
+- Preparación de datos compatible con la biblioteca local existente; sin reemplazar IDs históricos.
