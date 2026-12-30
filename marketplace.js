@@ -231,16 +231,20 @@
     if(action==='toggle-listing')toggleListing(b.dataset.id,b.dataset.status);
     if(action==='restore-purchase')restorePurchase(b.dataset.id);
   });
+  function renderMarketLoading() {
+    root.setAttribute('aria-busy','true');
+    root.innerHTML='<div class="market-skeleton" aria-label="Cargando Mercado"><div class="skeleton-block skeleton-title"></div><div class="skeleton-block skeleton-line"></div><div class="skeleton-block skeleton-wallet"></div><div class="skeleton-block skeleton-card"></div><div class="skeleton-block skeleton-card"></div></div>';
+  }
   async function render() {
-    if(loading)return;loading=true;
+    if(loading)return;loading=true;renderMarketLoading();
     try{
       const u=user();
       profile=u?await A().getProfile():null;
       await loadData();
       renderShell();
     }catch(err){
-      root.innerHTML='<article class="panel"><h3>No se pudo cargar el Mercado</h3><p class="muted">'+esc(err.message||'Error de conexión')+'</p><button class="secondary" data-market="retry">Reintentar</button></article>';
-    }finally{loading=false;}
+      root.innerHTML='<article class="panel" role="alert"><h3>No se pudo cargar el Mercado</h3><p class="muted">'+esc(err.message||'Error de conexión')+'</p><button class="secondary" data-market="retry">Reintentar</button></article>';
+    }finally{loading=false;root.setAttribute('aria-busy','false');}
   }
   root.addEventListener('click',e=>{if(e.target.closest('[data-market="retry"]'))render();});
   window.LUDEX_MARKET={render};
