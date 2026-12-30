@@ -710,12 +710,12 @@ $("r-items").addEventListener("click", (e) => {
 });
 function renderPick() {
   const q = $("pick-q").value.toLowerCase(),
-    g = $("pick-g").value;
+    g = $("pick-g").value, category = $("pick-category").value;
   $("pick-list").innerHTML =
     all()
       .filter(
         (x) =>
-          (g === "Todos" || x.muscle === g) && x.name.toLowerCase().includes(q),
+          (g === "Todos" || x.muscle === g) && (category === "Todos" || x.category === category) && x.name.toLowerCase().includes(q),
       )
       .slice(0, 40)
       .map(
@@ -803,10 +803,12 @@ function renderLibrary() {
     .join("");
   $("eq-filter").value = eqf;
   const q = $("exercise-search").value.toLowerCase();
+  const cat = $("exercise-category-filter").value;
   const l = all().filter(
     (x) =>
       (filter === "Todos" || x.muscle === filter) &&
       (eqf === "Todos" || x.equip === eqf) &&
+      (cat === "Todos" || x.category === cat) &&
       x.name.toLowerCase().includes(q),
   );
   const total = all().length;
@@ -840,6 +842,8 @@ $("eq-filter").onchange = (e) => {
   renderLibrary();
 };
 $("exercise-search").oninput = renderLibrary;
+$("exercise-category-filter").onchange = renderLibrary;
+$("pick-category").onchange = renderPick;
 $("library-list").onclick = (e) => {
   const b = e.target.closest("[data-del]");
   if (
@@ -961,6 +965,7 @@ function renderTrain() {
   $("pause-session").hidden = !on;
   $("pause-session").textContent = a.paused ? "Reanudar" : "Pausar";
   $("s-name").value = a.name;
+  $("session-format").textContent = ({standard:"Series tradicionales",superset:"Superserie",triset:"Triserie",giant:"Serie gigante",circuit:"Circuito",amrap:"AMRAP",emom:"EMOM",e2mom:"E2MOM",tabata:"Tabata",for_time:"For Time",hiit:"HIIT",ladder:"Ladder",hybrid:"Híbrido"})[a.format || "standard"] + (a.rounds > 1 ? " · " + a.rounds + " rondas" : "");
   $("s-notes").value = a.notes;
   $("add-ex").innerHTML = exOptions();
   $("live-items").innerHTML = a.items
