@@ -5,7 +5,7 @@
    - Recuerda cambiar CACHE_NAME en cada versión para que los usuarios reciban la actualización. */
 const CACHE_NAME = "ludex-shell-v0911";
 const CACHE_PREFIX = "ludex-shell-";
-const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./sync.js", "./config.js", "./cloud.js", "./marketplace.js", "./marketplace.css", "./coach-catalog.js", "./manifest.webmanifest"];
+const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./sync.js", "./config.js", "./cloud.js", "./marketplace.js", "./marketplace.css", "./coach-catalog.js", "./coach-studio.js", "./manifest.webmanifest"];
 const OPTIONAL = ["./assets/logo/helmet-mark.png", "./assets/logo/ludex-logo.png", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png"];
 
 const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
