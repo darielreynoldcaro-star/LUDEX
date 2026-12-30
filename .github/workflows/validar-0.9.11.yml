@@ -3,7 +3,7 @@ name: Validar LUDEX 0.9.12 · rediseño
 on:
   push:
     branches:
-      - work/ludex-0.9.12-redesign
+      - work/ludex-0.9.11-redesign
   workflow_dispatch:
 
 permissions:
