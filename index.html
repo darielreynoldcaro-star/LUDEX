@@ -87,7 +87,16 @@
             rows="2"
             placeholder="Objetivo o indicaciones"
           ></textarea>
-          <h2 class="section-title">Ejercicios</h2>
+          <h2 class="section-title">Estructura del entrenamiento</h2>
+          <div class="coach-builder-settings">
+            <label for="routine-format">Formato de trabajo</label>
+            <select id="routine-format">
+              <option value="standard">Series tradicionales</option><option value="superset">Superserie</option><option value="triset">Triserie</option><option value="giant">Serie gigante</option><option value="circuit">Circuito por rondas</option><option value="amrap">AMRAP · máximas rondas</option><option value="emom">EMOM · cada minuto</option><option value="e2mom">E2MOM · cada 2 minutos</option><option value="tabata">Tabata · intervalos</option><option value="for_time">For Time · contra reloj</option><option value="hiit">HIIT · intervalos</option><option value="ladder">Ladder · escalera</option><option value="hybrid">Híbrido · fuerza + cardio</option>
+            </select>
+            <div class="grid4"><label>Rondas<input id="routine-rounds" type="number" min="1" max="50" value="3"></label><label>Trabajo (s)<input id="routine-work" type="number" min="5" max="3600" value="40"></label><label>Descanso (s)<input id="routine-rest" type="number" min="0" max="1800" value="20"></label></div>
+            <p class="muted">El formato se guarda con la rutina. Los parámetros de cada ejercicio se configuran individualmente.</p>
+          </div>
+          <h2 class="section-title">Ejercicios del programa</h2>
           <div id="r-items" class="stack"></div>
           <h2>Añadir ejercicio</h2>
           <input
@@ -126,12 +135,12 @@
             <option value="w">Con peso y repeticiones</option>
             <option value="b">Peso corporal</option>
             <option value="t">Por tiempo (segundos)</option>
-            <option value="d">Por distancia (km)</option></select
+            <option value="d">Por distancia (km)</option><option value="h">Híbrido / movimiento combinado</option></select
           ><textarea
             id="custom-how"
             rows="2"
             placeholder="Cómo se hace (opcional)"
-          ></textarea
+          ></textarea><input id="custom-image-url" type="url" inputmode="url" placeholder="URL https de imagen o demostración (opcional)" aria-label="URL de imagen del ejercicio"
           ><button id="save-custom-exercise" class="secondary">
             Guardar ejercicio
           </button>
@@ -463,6 +472,7 @@
     <script src="account.js"></script>
     <script src="sync.js"></script>
     <script src="data.js"></script>
+    <script src="coach-catalog.js"></script>
     <script src="app.js"></script>
     <script src="marketplace.js"></script>
   </body>
