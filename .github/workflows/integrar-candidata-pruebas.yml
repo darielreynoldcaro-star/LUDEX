@@ -49,6 +49,7 @@ jobs:
           admin = Path("admin.html").read_text(encoding="utf-8")
           read_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql").read_text(encoding="utf-8")
           admin_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql").read_text(encoding="utf-8")
+          core_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql").read_text(encoding="utf-8")
           checks = {
               "market tab": 'data-rt="market"' in html and 'id="rt-market"' in html,
               "market root": 'id="market-root"' in html,
