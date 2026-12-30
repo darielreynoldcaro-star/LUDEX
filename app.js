@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.9.6",
+  VER = "0.9.7",
   LB = 2.20462;
 const G = [
   "Pecho",
@@ -240,12 +240,19 @@ const last = (id) => {
 };
 const dl = (t) => (t === "t" ? "seg" : t === "d" ? "km" : "reps");
 function go(v, keep) {
-  document
-    .querySelectorAll(".view")
-    .forEach((x) => x.classList.toggle("active", x.id === v));
-  document
-    .querySelectorAll(".nav-item")
-    .forEach((x) => x.classList.toggle("active", x.dataset.view === v));
+  document.querySelectorAll(".view").forEach((x) => {
+    const active = x.id === v;
+    x.classList.toggle("active", active);
+    x.setAttribute("aria-hidden", String(!active));
+    x.inert = !active;
+  });
+  document.querySelectorAll(".nav-item").forEach((x) => {
+    const active = x.dataset.view === v;
+    x.classList.toggle("active", active);
+    if (active) x.setAttribute("aria-current", "page");
+    else x.removeAttribute("aria-current");
+  });
+  document.body.dataset.view = v;
   ({
     home: renderHome,
     routines: renderRoutines,
@@ -1593,7 +1600,7 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Mercado de rutinas, cartera CUP, comisiones para creadores y retiros.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Pantallas renovadas, estadísticas ampliadas, accesibilidad y experiencia visual optimizada.";
   drawCard();
 }
 function fillSettings() {
