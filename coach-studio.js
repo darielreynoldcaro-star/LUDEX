@@ -34,7 +34,7 @@
     host.appendChild(node);
   }
   function paintClients() {
-    $('coach-clients').innerHTML = clients.map(c => '<article class="item"><div class="ihead"><b>Cliente · '+esc(c.client_id.slice(0,8))+'…</b><span class="tag">'+esc(c.status)+'</span></div><small class="muted">Vinculado '+new Date(c.created_at).toLocaleDateString('es')</small></article>').join('') || '<p class="muted">Aún no tienes clientes vinculados. Crea una invitación y comparte el código.</p>';
+    $('coach-clients').innerHTML = clients.map(c => '<article class="item"><div class="ihead"><b>Cliente · '+esc(c.client_id.slice(0,8))+'…</b><span class="tag">'+esc(c.status)+'</span></div><small class="muted">Vinculado '+new Date(c.created_at).toLocaleDateString('es')+'</small></article>').join('') || '<p class="muted">Aún no tienes clientes vinculados. Crea una invitación y comparte el código.</p>';
     $('coach-invites').innerHTML = invites.filter(i => !i.redeemed_by).map(i => '<article class="item"><b>Código de invitación</b><p class="coach-code">'+esc(i.code)+'</p><small class="muted">Expira: '+new Date(i.expires_at).toLocaleString('es')+'</small><button class="secondary" data-copy-invite="'+esc(i.code)+'">Copiar código</button></article>').join('') || '<p class="muted">No tienes invitaciones pendientes.</p>';
     $('coach-assign-client').innerHTML = clients.filter(c=>c.status==='active').map(c=>'<option value="'+esc(c.client_id)+'">'+esc(c.client_id.slice(0,8))+'…</option>').join('') || '<option value="">Primero vincula un cliente</option>';
   }
