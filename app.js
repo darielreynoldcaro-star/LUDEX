@@ -484,13 +484,13 @@ $("week-plan").onchange = (e) => {
 $("today-training").onclick = (e) => {
   if (e.target.closest('[data-a="planned-start"]')) {
     const r = rp(tdi());
-    if (r) startSession(r.name, r.items);
+    if (r) startSession(r.name, r.items, r);
   }
 };
 $("today-card").onclick = (e) => {
   if (e.target.closest("[data-a=today]")) {
     const r = rp(tdi());
-    if (r) startSession(r.name, r.items);
+    if (r) startSession(r.name, r.items, r);
   }
 };
 const GLADIATOR_QUOTES = [
@@ -646,7 +646,7 @@ function renderRoutines() {
     ? db.routines
         .map(
           (r) =>
-            `<article class="item"><h3>${esc(r.name)}</h3><p>${r.items.length} ejercicios${r.notes ? " · " + esc(r.notes) : ""}</p><p>${esc(
+            `<article class="item"><h3>${esc(r.name)}</h3><p>${r.items.length} ejercicios · ${esc(({standard:"Series tradicionales",superset:"Superserie",triset:"Triserie",giant:"Serie gigante",circuit:"Circuito",amrap:"AMRAP",emom:"EMOM",e2mom:"E2MOM",tabata:"Tabata",for_time:"For Time",hiit:"HIIT",ladder:"Ladder",hybrid:"Híbrido"})[r.format || "standard"])}${r.rounds > 1 ? " · " + r.rounds + " rondas" : ""}${r.notes ? " · " + esc(r.notes) : ""}</p><p>${esc(
               r.items
                 .slice(0, 4)
                 .map((i) => ex(i.ex)?.name || "?")
@@ -659,7 +659,9 @@ function renderRoutines() {
 function openBuilder(r) {
   draft = r
     ? JSON.parse(JSON.stringify(r))
-    : { id: "", name: "", notes: "", items: [] };
+    : { id: "", name: "", notes: "", format: "standard", rounds: 3, workSeconds: 40, restSeconds: 20, items: [] };
+  draft.format ||= "standard"; draft.rounds ||= 3; draft.workSeconds ||= 40; draft.restSeconds ??= 20;
+  $("routine-format").value = draft.format; $("routine-rounds").value = draft.rounds; $("routine-work").value = draft.workSeconds; $("routine-rest").value = draft.restSeconds;
   $("r-name").value = draft.name;
   $("r-notes").value = draft.notes;
   $("pick-q").value = "";
@@ -675,7 +677,7 @@ function renderBuilder() {
     draft.items
       .map((it, i) => {
         const e = ex(it.ex) || { name: "Ejercicio eliminado", type: "w" };
-        return `<article class="item" data-i="${i}"><div class="ihead"><h3>${esc(e.name)}</h3><div class="mini"><button data-act="up" aria-label="Subir">↑</button><button data-act="down" aria-label="Bajar">↓</button><button data-act="del" aria-label="Quitar">✕</button></div></div><div class="grid4"><label>Series<input data-f="sets" type="number" inputmode="numeric" min="1" value="${it.sets}"></label><label>${dl(e.type)}<input data-f="reps" type="number" inputmode="decimal" min="0" value="${it.reps}"></label><label>Peso (${U()})<input data-f="w" type="number" inputmode="decimal" min="0" step="0.5" value="${show(it.w)}"></label><label>Descanso (s)<input data-f="rest" type="number" inputmode="numeric" min="0" value="${it.rest}"></label></div><input data-f="note" placeholder="Nota personal" value="${esc(it.note)}"></article>`;
+        return `<article class="item coach-exercise-row" data-i="${i}">${e.image && /^https:\/\//i.test(e.image) ? `<img class="coach-exercise-thumb" src="${esc(e.image)}" alt="" loading="lazy">` : ""}<div class="ihead"><h3>${esc(e.name)}</h3><div class="mini"><button data-act="up" aria-label="Subir">↑</button><button data-act="down" aria-label="Bajar">↓</button><button data-act="del" aria-label="Quitar">✕</button></div></div><div class="grid4"><label>Series<input data-f="sets" type="number" inputmode="numeric" min="1" value="${it.sets}"></label><label>${dl(e.type)}<input data-f="reps" type="number" inputmode="decimal" min="0" value="${it.reps}"></label><label>Peso (${U()})<input data-f="w" type="number" inputmode="decimal" min="0" step="0.5" value="${show(it.w)}"></label><label>Descanso (s)<input data-f="rest" type="number" inputmode="numeric" min="0" value="${it.rest}"></label></div><input data-f="note" placeholder="Nota personal" value="${esc(it.note)}"></article>`;
       })
       .join("") ||
     '<div class="empty">Añade ejercicios desde el buscador de abajo.</div>';
@@ -718,7 +720,7 @@ function renderPick() {
       .slice(0, 40)
       .map(
         (x) =>
-          `<button class="pick" data-id="${x.id}"><span>${esc(x.name)}</span><small>${esc(x.muscle)} · ${esc(x.equip)}</small><b>＋</b></button>`,
+          `<button class="pick" data-id="${x.id}">${x.image && /^https:\/\//i.test(x.image) ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ""}<span>${esc(x.name)}</span><small>${esc(x.category || x.muscle)} · ${esc(x.equip)}</small><b>＋</b></button>`,
       )
       .join("") || '<div class="empty">Sin resultados.</div>';
   addCreateRow();
@@ -745,6 +747,7 @@ $("save-routine").onclick = () => {
   draft.notes = $("r-notes").value.trim();
   if (!draft.name) return toast("Ponle un nombre a la rutina");
   if (!draft.items.length) return toast("Añade al menos un ejercicio");
+  draft.format = $("routine-format").value; draft.rounds = Math.max(1, Math.min(50, +$("routine-rounds").value || 3)); draft.workSeconds = Math.max(5, +$("routine-work").value || 40); draft.restSeconds = Math.max(0, +$("routine-rest").value || 0);
   if (draft.id) {
     const i = db.routines.findIndex((r) => r.id === draft.id);
     db.routines[i] = draft;
@@ -788,7 +791,7 @@ $("routine-list").onclick = (e) => {
     renderRoutines();
     toast("Rutina duplicada");
   }
-  if (a === "start") startSession(r.name, r.items);
+  if (a === "start") startSession(r.name, r.items, r);
 };
 /* Biblioteca */
 function renderLibrary() {
@@ -821,7 +824,7 @@ function renderLibrary() {
     l
       .map(
         (x) =>
-          `<article class="item"><div class="ihead"><h3>${esc(x.name)}</h3></div><p>${esc(x.muscle)} · ${esc(x.equip)}${x.custom ? " · propio" : ""}</p><details><summary>Ver técnica</summary><p><b>Cómo hacerlo:</b> ${esc(x.how)}</p><p><b>Evita:</b> ${esc(x.mistakes)}</p>${x.custom ? `<div class="item-actions"><button class="secondary" data-del="${x.id}">Eliminar ejercicio</button></div>` : ""}</details></article>`,
+          `<article class="item exercise-card">${x.image && /^https:\/\//i.test(x.image) ? `<img class="exercise-card-image" src="${esc(x.image)}" alt="Demostración de ${esc(x.name)}" loading="lazy">` : ""}<div class="ihead"><h3>${esc(x.name)}</h3></div><p>${esc(x.category || x.muscle)} · ${esc(x.equip)}${x.custom ? " · propio" : ""}</p><details><summary>Ver técnica</summary><p><b>Cómo hacerlo:</b> ${esc(x.how)}</p><p><b>Evita:</b> ${esc(x.mistakes)}</p>${x.custom ? `<div class="item-actions"><button class="secondary" data-del="${x.id}">Eliminar ejercicio</button></div>` : ""}</details></article>`,
       )
       .join("") || '<div class="empty">No hay ejercicios con ese filtro.</div>';
 }
@@ -853,12 +856,16 @@ $("library-list").onclick = (e) => {
 $("save-custom-exercise").onclick = () => {
   const name = $("custom-exercise-name").value.trim();
   if (!name) return toast("Escribe el nombre del ejercicio");
+  const imageRaw = $("custom-image-url").value.trim();
+  if (imageRaw && !/^https:\/\//i.test(imageRaw)) return toast("La imagen debe usar una dirección HTTPS");
   db.custom.push({
     id: "c" + Date.now(),
     name,
     muscle: $("custom-muscle").value,
     equip: $("custom-equipment").value,
     type: $("custom-type").value,
+    image: imageRaw,
+    category: $("custom-type").value === "h" ? "Híbrido" : "Personalizado",
     how:
       $("custom-how").value.trim() ||
       "Realiza el movimiento con control y un rango cómodo.",
@@ -868,6 +875,7 @@ $("save-custom-exercise").onclick = () => {
   save();
   $("custom-exercise-name").value = "";
   $("custom-how").value = "";
+  $("custom-image-url").value = "";
   renderLibrary();
   toast("Ejercicio añadido");
 };
@@ -892,7 +900,7 @@ function mkItem(it) {
     })),
   };
 }
-function startSession(name = "Entrenamiento libre", items = []) {
+function startSession(name = "Entrenamiento libre", items = [], meta = {}) {
   if (
     db.active &&
     !confirm("Ya tienes un entrenamiento en curso. ¿Reemplazarlo?")
@@ -905,6 +913,7 @@ function startSession(name = "Entrenamiento libre", items = []) {
     paused: 1,
     go: 0,
     notes: "",
+    format: meta.format || "standard", rounds: meta.rounds || 1, workSeconds: meta.workSeconds || 40, restSeconds: meta.restSeconds ?? 20,
     items: items.map(mkItem),
   };
   save();
