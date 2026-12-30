@@ -1,9 +1,9 @@
-/* LUDEX — service worker v0.9.11
+/* LUDEX — service worker v0.9.11 fix1
    Prioridad: que la app SIEMPRE abra, con o sin conexión, aunque la red esté "conectada" pero no responda.
    - La portada y los recursos se sirven desde la caché (offline-first); la red solo se usa en segundo plano.
    - Las respuestas con redirección se guardan "limpias": un navegador no puede abrir una navegación con una respuesta redirigida.
    - Recuerda cambiar CACHE_NAME en cada versión para que los usuarios reciban la actualización. */
-const CACHE_NAME = "ludex-shell-v0911";
+const CACHE_NAME = "ludex-shell-v0911-fix1";
 const CACHE_PREFIX = "ludex-shell-";
 const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./sync.js", "./config.js", "./cloud.js", "./marketplace.js", "./marketplace.css", "./manifest.webmanifest"];
 const OPTIONAL = ["./assets/logo/helmet-mark.png", "./assets/logo/ludex-logo.png", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png"];
