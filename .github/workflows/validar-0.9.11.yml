@@ -31,4 +31,8 @@ jobs:
           grep -F 'id="settings-theme-toggle"' index.html
           grep -F 'theme-preview-dark' styles.css
           grep -F 'theme-preview-light' styles.css
+          grep -F 'routines: () => showRt' app.js
+          grep -F 'ludex-update-view' app.js
+          grep -F '1RM' app.js
+          grep -F 'class="avatar-default"' index.html
           test -s index.html && test -s styles.css && test -s marketplace.js
