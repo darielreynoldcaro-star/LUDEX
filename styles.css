@@ -2220,3 +2220,5 @@ body:not(.light) .bottom-nav {
   background: color-mix(in srgb, #121a14 78%, transparent) !important;
 }
 
+.home-pr-line strong{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.home-pr-line .home-one-rm{font-size:10px;line-height:1.25;font-weight:750;color:var(--muted);white-space:normal}
