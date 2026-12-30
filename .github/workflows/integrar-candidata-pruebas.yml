@@ -52,7 +52,7 @@ jobs:
           core_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql").read_text(encoding="utf-8")
           checks = {
               "visual navigation glass": "backdrop-filter:blur(30px)" in Path("styles.css").read_text(encoding="utf-8"),
-              "visual release version": "LUDEX 0.9.8 — visual refinement" in Path("styles.css").read_text(encoding="utf-8"),
+              "visual release version": "LUDEX 0.9.8 · acabado visual de las pantallas" in Path("styles.css").read_text(encoding="utf-8"),
               "market tab": 'data-rt="market"' in html and 'id="rt-market"' in html,
               "market root": 'id="market-root"' in html,
               "market script": '<script src="marketplace.js"></script>' in html,
