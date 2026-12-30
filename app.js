@@ -1650,13 +1650,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Diseño renovado en Inicio, Entrenar, Rutinas, Mercado y Progreso; mejor legibilidad, accesibilidad y transiciones.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Catálogo ampliado, formatos CrossFit e híbridos, imágenes de ejercicios y Estudio para entrenadores con programas multisemana, clientes y seguimiento.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Diseño renovado en Inicio, Entrenar, Rutinas, Mercado y Progreso; mejor legibilidad, accesibilidad y transiciones.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Catálogo ampliado, formatos CrossFit e híbridos, imágenes de ejercicios y Estudio para entrenadores con programas multisemana, clientes y seguimiento.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   if ($("settings-accent")) $("settings-accent").value = db.accent || "green";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});
