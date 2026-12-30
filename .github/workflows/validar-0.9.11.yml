@@ -27,8 +27,12 @@ jobs:
       - name: Validar versión y estructura
         run: |
           grep -F 'VER = "0.9.11"' app.js
-          grep -F 'ludex-shell-v0911-fix1' service-worker.js
+          grep -F 'ludex-shell-v0911-fix2' service-worker.js
           grep -F 'function scrollAppTop()' app.js
+          grep -F 'async function healthInfo()' app.js
+          grep -F 'LUDEX health panel render failed' app.js
+          grep -F 'async function copyErrorReport' admin.html
+          grep -F 'Copiar fallo' admin.html
           grep -F 'Promise.allSettled' marketplace.js
           grep -F 'market-root' index.html
           grep -F 'id="settings-theme-toggle"' index.html
