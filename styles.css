@@ -2202,3 +2202,21 @@ body.light #train-live .item {
   #train-live .sstats > div { padding: 8px 3px; }
 }
 
+/* Ajustes finales de identidad y legibilidad */
+#motivation-card .motivation-top .eyebrow {
+  display: inline-block;
+  font-size: 9px;
+  line-height: 1.25;
+}
+body.light.accent-bronze { --green:#a66b22; --green2:#805018; }
+body.light.accent-crimson { --green:#bd3e49; --green2:#942b35; }
+body.light.accent-steel { --green:#287da8; --green2:#1d5e83; }
+body.light .bottom-nav {
+  background: color-mix(in srgb, #ffffff 76%, transparent) !important;
+  border-color: rgba(28,70,38,.15) !important;
+  box-shadow: 0 9px 30px rgba(25,55,30,.12), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+body:not(.light) .bottom-nav {
+  background: color-mix(in srgb, #121a14 78%, transparent) !important;
+}
+
