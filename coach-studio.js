@@ -8,7 +8,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api = (path, options = {}) => A().request(path, options);
   const uid = () => A()?.currentUser?.()?.id || null;
-  let programs = [], clients = [], invites = [], coachAssignments = [], myAssignments = [], busy = false;
+  let programs = [], clients = [], invites = [], coachAssignments = [], myAssignments = [], coachProgress = [], busy = false;
   const feedback = (message, bad = false) => {
     const el = $('coach-feedback');
     if (el) { el.textContent = message || ''; el.classList.toggle('bad', !!bad); }
@@ -44,7 +44,7 @@
     $('coach-my-assignments').innerHTML = myAssignments.map(a=>'<article class="item"><h3>'+esc(a.program_snapshot?.title || 'Programa de entrenador')+'</h3><p>'+esc(a.program_snapshot?.description || '')+'</p><p class="muted">'+esc(a.start_date)+' · '+esc(a.status)+'</p><button class="primary" data-complete="'+esc(a.id)+'">Registrar sesión completada</button></article>').join('') || '<p class="muted">No tienes programas asignados por un entrenador.</p>';
   }
   function paintProgress() {
-    $('coach-progress').innerHTML = coachAssignments.length ? '<p class="muted">El seguimiento detallado aparecerá aquí cuando tus clientes registren sesiones.</p>' : '<p class="muted">Vincula clientes y asígnales programas para empezar a recibir su progreso.</p>';
+    $('coach-progress').innerHTML = coachProgress.map(p=>'<article class="item"><b>Sesión completada · '+esc(p.session_date)+'</b><p class="muted">Cliente '+esc(p.client_id.slice(0,8))+'… · '+esc(p.status)+'</p></article>').join('') || (coachAssignments.length ? '<p class="muted">Aún no hay sesiones registradas por tus clientes.</p>' : '<p class="muted">Vincula clientes y asígnales programas para empezar a recibir su progreso.</p>');
   }
   async function render() {
     if (!A() || !uid()) { feedback('Inicia sesión en tu cuenta LUDEX para utilizar el Estudio.'); $('coach-program-panel').hidden = true; $('coach-assignment-panel').hidden = true; return; }
@@ -60,10 +60,11 @@
           api('/rest/v1/ludex_coach_programs?select=*&coach_id=eq.'+id+'&order=created_at.desc'),
           api('/rest/v1/ludex_coach_clients?select=id,client_id,status,created_at&coach_id=eq.'+id+'&order=created_at.desc'),
           api('/rest/v1/ludex_coach_invites?select=id,code,expires_at,redeemed_by&coach_id=eq.'+id+'&order=created_at.desc'),
-          api('/rest/v1/ludex_coach_assignments?select=id,client_id,program_snapshot,start_date,status&coach_id=eq.'+id+'&order=created_at.desc')
-        ]);
-      } else { programs=[]; clients=[]; invites=[]; coachAssignments=[]; }
-      myAssignments = await api('/rest/v1/ludex_coach_assignments?select=id,program_snapshot,start_date,status&client_id=eq.'+encodeURIComponent(uid())+'&order=created_at.desc');
+          api('/rest/v1/ludex_coach_assignments?select=id,client_id,program_snapshot,start_date,status&coach_id=eq.'+id+'&order=created_at.desc'),
+          api('/rest/v1/ludex_coach_progress?select=id,client_id,session_date,status&coach_id=eq.'+id+'&order=created_at.desc')
+        ]).then(rows=>{ coachProgress = rows[4] || []; return rows.slice(0,4); });
+      } else { programs=[]; clients=[]; invites=[]; coachAssignments=[]; coachProgress=[]; }
+      myAssignments = await api('/rest/v1/ludex_coach_assignments?select=id,coach_id,program_snapshot,start_date,status&client_id=eq.'+encodeURIComponent(uid())+'&order=created_at.desc');
       paintPrograms(); paintClients(); paintAssignments(); paintProgress();
       feedback(isCoach ? 'Estudio activo · tus programas y clientes se guardan en tu cuenta.' : 'Puedes aceptar una invitación de entrenador y consultar tus programas asignados.');
     } catch (error) { feedback(error.message || 'No se pudo cargar el Estudio.', true); }
@@ -121,7 +122,7 @@
       const assignment=myAssignments.find(a=>a.id===done.dataset.complete);
       if(!assignment)return;
       try{
-        await post('/rest/v1/ludex_coach_progress',{assignment_id:assignment.id,coach_id:assignment.coach_id || null,client_id:uid(),session_date:new Date().toISOString().slice(0,10),status:'completed',result_data:{source:'ludex_coach_studio'},client_note:''});
+        await post('/rest/v1/ludex_coach_progress',{assignment_id:assignment.id,coach_id:assignment.coach_id,client_id:uid(),session_date:new Date().toISOString().slice(0,10),status:'completed',result_data:{source:'ludex_coach_studio'},client_note:''});
         feedback('Sesión registrada.'); await render();
       }catch(error){feedback(error.message||'No se pudo registrar la sesión.',true);}
     }
