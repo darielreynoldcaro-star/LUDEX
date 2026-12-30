@@ -294,7 +294,7 @@ function go(v, keep) {
     profile: fillProfile,
     settings: fillSettings,
   })[v]?.();
-  if (!keep && !sameView) scrollTo({ top: 0, behavior: "instant" });
+  if (!keep && !sameView) scrollTo({ top: 0 });
   paintUnits();
 }
 $("home-edit")?.addEventListener("click",openHomeEditor);
