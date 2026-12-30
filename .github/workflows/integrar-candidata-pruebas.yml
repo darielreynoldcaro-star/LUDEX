@@ -1,4 +1,4 @@
-name: Validar LUDEX 0.9.6 · renovación visual
+name: Validar LUDEX 0.9.8 · renovación visual
 
 on:
   push:
@@ -52,14 +52,14 @@ jobs:
           core_migration = Path("LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql").read_text(encoding="utf-8")
           checks = {
               "visual navigation glass": "backdrop-filter:blur(30px)" in Path("styles.css").read_text(encoding="utf-8"),
-              "visual release version": "LUDEX 0.9.6 — visual refinement" in Path("styles.css").read_text(encoding="utf-8"),
+              "visual release version": "LUDEX 0.9.8 — visual refinement" in Path("styles.css").read_text(encoding="utf-8"),
               "market tab": 'data-rt="market"' in html and 'id="rt-market"' in html,
               "market root": 'id="market-root"' in html,
               "market script": '<script src="marketplace.js"></script>' in html,
               "market styles": 'href="marketplace.css"' in html and "market-card" in css,
               "offline market cache": '"./marketplace.js"' in sw and '"./marketplace.css"' in sw,
-              "new cache version": 'const CACHE_NAME = "ludex-shell-v096";' in sw,
-              "app version 0.9.5": 'VER = "0.9.6"' in app,
+              "new cache version": 'const CACHE_NAME = "ludex-shell-v098";' in sw,
+              "app version 0.9.8": 'VER = "0.9.6"' in app,
               "browse RPC": "ludex_market_browse" in market and "ludex_market_browse" in read_migration,
               "wallet and seller data RPC": "ludex_my_marketplace_data" in market and "ludex_my_marketplace_data" in read_migration,
               "routine publishing": "ludex_create_market_listing" in market,
