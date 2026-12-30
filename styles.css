@@ -1962,3 +1962,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     max-width: 340px !important;
   }
 }
+
+
+/* LUDEX 0.9.10 · barra inferior más estrecha y controles más visibles */
+.bottom-nav {
+  width: min(315px, calc(100% - 72px)) !important;
+  max-width: 315px !important;
+  padding: 7px 6px calc(7px + env(safe-area-inset-bottom)) !important;
+}
+.bottom-nav .nav-item {
+  min-height: 60px !important;
+  padding: 6px 1px !important;
+  gap: 4px !important;
+}
+.bottom-nav .nav-item svg {
+  width: 25px !important;
+  height: 25px !important;
+}
+.bottom-nav .nav-item span {
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+.bottom-nav .nav-item.cta .cta-helmet {
+  width: 44px !important;
+  height: 40px !important;
+}
+.bottom-nav .nav-item.cta .cta-helmet img {
+  width: 39px !important;
+  height: 38px !important;
+}
+@media (max-width: 390px) {
+  .bottom-nav {
+    width: calc(100% - 64px) !important;
+    max-width: 315px !important;
+  }
+}
