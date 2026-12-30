@@ -1,17 +1,20 @@
-# LUDEX v0.9.7 — Forged by Discipline
+# LUDEX v0.9.8 — Forged by Discipline
 
-## Novedades 0.9.7 · Fases 2, 3 y 4
-- Revisión integral de Inicio, Entrenar, Rutinas y Mercado; se conservan los flujos existentes de creación, planificación, ejecución, compra y publicación.
-- Mercado con estado de carga visual, anuncio accesible de carga y recuperación clara ante errores de conexión.
-- Progreso y estadísticas con gráficos identificados para tecnologías de asistencia y actualización coherente por periodo.
-- Récords personales con historial y estimación de 1RM; objetivos semanales y de fuerza.
-- Transiciones discretas entre pantallas, estados visuales refinados y respeto completo de la preferencia de movimiento reducido.
-- Navegación accesible: vistas inactivas fuera del árbol interactivo, estado de sección actual y foco visible.
-- Caché PWA renovada a `ludex-shell-v097`; conserva el funcionamiento offline-first.
+## Novedades 0.9.8 · acabado visual de las fases 2, 3 y 4
+- Inicio: jerarquía visual más clara, emblema del gladiador, métricas compactas y módulos con mejor separación.
+- Entrenar: paneles de sesión y métricas más legibles, controles táctiles y estados de foco coherentes.
+- Rutinas: pestañas más claras, accesibles y adaptadas a pantallas pequeñas.
+- Mercado: tarjetas, filtros, cartera y acciones con mejor jerarquía y adaptación móvil; se mantiene la carga visual y la recuperación ante errores.
+- Récords y Progreso: tarjetas de métricas, gráficas, calendario, objetivos e historial con mejor legibilidad y presentación.
+- Acabado: transiciones discretas, brillo de carga, estados de interacción, áreas táctiles y soporte para movimiento/transparencia reducidos.
+- Accesibilidad: foco visible, secciones inactivas fuera del árbol interactivo, etiquetas de gráficos y regiones dinámicas.
+- PWA: caché actualizada a `ludex-shell-v098` para que la nueva capa visual llegue a los dispositivos.
 
-## Validaciones
-Esta versión se prepara para la rama de pruebas. Deben verificarse en Safari iPhone: navegación entre las cuatro pantallas principales, flujo del Mercado, gráficos con datos reales, lectura por VoiceOver, modo de movimiento reducido y apertura offline después de instalar la actualización.
+## Alcance y seguridad
+Esta actualización es de experiencia visual y accesibilidad. Conserva los flujos de entrenamiento, rutinas, récords, progreso, cuentas y Mercado. No modifica reglas RLS, RPC, comisiones, roles ni estructura de datos de Supabase.
 
-## Seguridad y datos
-No se cambian las reglas RLS, las RPC, los porcentajes del Mercado, las cuentas, ni la estructura de datos de Supabase en esta actualización visual/funcional.
-
+## Validación pendiente antes de darla por publicada
+- Ejecutar la compilación y los chequeos automatizados.
+- Comprobar que el artefacto incluye los recursos y archivos estáticos.
+- Verificar el despliegue en el repositorio LUDEX-TEST.
+- Revisar navegación y pantallas en Safari de iPhone; la revisión física con VoiceOver y preferencias de movimiento reducido requiere el dispositivo.
