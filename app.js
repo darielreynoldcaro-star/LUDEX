@@ -884,11 +884,17 @@ $("library-list").onclick = (e) => {
     renderLibrary();
   }
 };
-$("save-custom-exercise").onclick = () => {
+$("save-custom-exercise").onclick = async () => {
   const name = $("custom-exercise-name").value.trim();
   if (!name) return toast("Escribe el nombre del ejercicio");
-  const imageRaw = $("custom-image-url").value.trim();
+  let imageRaw = $("custom-image-url").value.trim();
+  const imageFile = $("custom-image-file").files?.[0];
   if (imageRaw && !/^https:\/\//i.test(imageRaw)) return toast("La imagen debe usar una dirección HTTPS");
+  if (imageFile) {
+    try { imageRaw = await window.LUDEX_ACCOUNT?.uploadExerciseMedia(imageFile); }
+    catch (error) { return toast(error.message || "No se pudo subir la imagen"); }
+    if (!imageRaw) return toast("Inicia sesión con una cuenta de creador para subir imágenes.");
+  }
   db.custom.push({
     id: "c" + Date.now(),
     name,
@@ -907,6 +913,7 @@ $("save-custom-exercise").onclick = () => {
   $("custom-exercise-name").value = "";
   $("custom-how").value = "";
   $("custom-image-url").value = "";
+  $("custom-image-file").value = "";
   renderLibrary();
   toast("Ejercicio añadido");
 };
