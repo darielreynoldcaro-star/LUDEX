@@ -43,7 +43,7 @@ jobs:
           npm install --global wrangler@4
           set -o pipefail
           wrangler pages deploy dist --project-name=ludex-78 --branch=test/ludex-0.9.4-accounts 2>&1 | tee /tmp/ludex-pages-deploy.log
-          URL=$(grep -Eo 'https://[A-Za-z0-9.-]+\\.pages\\.dev' /tmp/ludex-pages-deploy.log | tail -1 || true)
+          URL=$(grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' /tmp/ludex-pages-deploy.log | tail -1 || true)
           if [ -n "$URL" ]; then
             echo "## LUDEX 0.9.5 · Preview listo" >> "$GITHUB_STEP_SUMMARY"
             echo "$URL" >> "$GITHUB_STEP_SUMMARY"
