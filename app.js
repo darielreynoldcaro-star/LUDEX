@@ -44,7 +44,6 @@ const EQ = [
   "Bicicleta",
   "Exterior",
   "Piscina",
-  "Máquina",
   "Banco",
   "Yoke",
   "Log",
