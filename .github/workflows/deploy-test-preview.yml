@@ -28,7 +28,7 @@ jobs:
           test -s dist/index.html
           test -s dist/marketplace.js
           test -s dist/marketplace.css
-          grep -F 'VER = "0.9.6"' dist/app.js
+          grep -F 'VER = "0.9.8"' dist/app.js
           grep -F 'const CACHE_NAME = "ludex-shell-v098";' dist/service-worker.js
           grep -F 'backdrop-filter:blur(30px)' dist/styles.css
           cd dist && zip -qr ../LUDEX_v0.9.8_TEST.zip .
