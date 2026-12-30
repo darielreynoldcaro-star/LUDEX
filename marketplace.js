@@ -133,28 +133,57 @@
   }
   async function publish(e) {
     e.preventDefault();
-    const form=e.currentTarget,data=new FormData(form),db=window.LUDEX_APP_DATA?.();
+    const form=e.currentTarget;
+    if(form.dataset.busy==='true')return;
+    const data=new FormData(form),db=window.LUDEX_APP_DATA?.();
+    if(!user())return say('Inicia sesión para publicar una rutina.',true);
     if(!['creator','admin'].includes(profile?.role)) {
-      say('Para publicar, activa primero tu perfil de creador en la sección Mi cartera.',true);
+      say('Tu cuenta todavía no tiene el perfil de creador. Actívalo en Mi cartera y vuelve a intentarlo.',true);
       return;
     }
+    const title=String(data.get('title')||'').trim();
+    if(title.length<3||title.length>80)return say('El título debe tener entre 3 y 80 caracteres.',true);
+    const duration=Number(data.get('duration_weeks')),price=Number(data.get('price_credits'));
+    if(!Number.isInteger(duration)||duration<1||duration>52)return say('La duración debe estar entre 1 y 52 semanas.',true);
+    if(!Number.isInteger(price)||price<0||price>100000)return say('Introduce un precio válido entre 0 y 100 000 CUP.',true);
     const routine=db?.routines?.find(x=>String(x.id)===String(data.get('routine_id')));
     if(!routine)return say('Selecciona una rutina guardada en tu biblioteca.',true);
-    if(!routine.items?.length)return say('La rutina debe contener al menos un ejercicio.',true);
-    const all=window.LUDEX_EXERCISES?.()||[],ids=new Set(routine.items.map(x=>String(x.ex)));
+    if(!Array.isArray(routine.items)||routine.items.length<1||routine.items.length>80)return say('La rutina debe contener entre 1 y 80 ejercicios.',true);
+    const all=window.LUDEX_EXERCISES?.()||[];
+    const ids=new Set(routine.items.map(x=>String(x.ex)));
     const exerciseCatalog=all.filter(x=>ids.has(String(x.id)));
+    if(!exerciseCatalog.length)return say('No se pudo identificar el catálogo de ejercicios de esta rutina. Abre la rutina, guárdala de nuevo e inténtalo otra vez.',true);
+    const button=form.querySelector('button[type=submit]');
+    form.dataset.busy='true';
+    if(button)button.disabled=true;
+    say('Publicando rutina…');
+    let listingId=null;
     try{
-      const button=form.querySelector('button[type=submit]');button.disabled=true;say('Publicando rutina…');
-      await api('/rest/v1/rpc/ludex_create_market_listing',{method:'POST',body:JSON.stringify({
-        p_title:String(data.get('title')||'').trim(),p_description:String(data.get('description')||'').trim(),
+      listingId=await api('/rest/v1/rpc/ludex_create_market_listing',{method:'POST',body:JSON.stringify({
+        p_title:title,p_description:String(data.get('description')||'').trim(),
         p_category:String(data.get('category')||'General'),p_difficulty:String(data.get('difficulty')||'Intermedio'),
-        p_duration_weeks:Number(data.get('duration_weeks')),p_price_credits:Number(data.get('price_credits')),
+        p_duration_weeks:duration,p_price_credits:price,
         p_routine:routine,p_exercise_catalog:exerciseCatalog
       })});
+    }catch(err){
+      say(err.message||'El servidor no pudo publicar la rutina.',true);
+      form.dataset.busy='false';
+      if(button)button.disabled=false;
+      return;
+    }
+    // La publicación ya fue confirmada por el servidor. Un fallo al refrescar
+    // el catálogo no debe presentarse como si la creación hubiera fallado.
+    form.reset();
+    try{
+      await loadData();
+      renderShell();
       say('Rutina publicada correctamente. Ya aparece en el Mercado.');
-      form.reset();await loadData();renderShell();
-    }catch(err){say(err.message||'No se pudo publicar la rutina.',true);}
-    finally{const b=form.querySelector('button[type=submit]');if(b)b.disabled=false;}
+    }catch(err){
+      say('La rutina fue publicada, pero no se pudo actualizar el catálogo. Pulsa Reintentar para cargarlo.',true);
+    }finally{
+      form.dataset.busy='false';
+      if(button)button.disabled=false;
+    }
   }
   function importPurchasedRoutine(data,id) {
     const db=window.LUDEX_APP_DATA?.();
