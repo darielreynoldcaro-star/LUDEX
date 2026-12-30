@@ -1,0 +1,34 @@
+name: Validar LUDEX 0.9.11 · rediseño
+
+on:
+  push:
+    branches:
+      - work/ludex-0.9.11-redesign
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar sintaxis JavaScript
+        run: |
+          for file in app.js account.js sync.js cloud.js marketplace.js service-worker.js; do
+            node --check "$file"
+          done
+      - name: Validar versión y estructura
+        run: |
+          grep -F 'VER = "0.9.11"' app.js
+          grep -F 'ludex-shell-v0911' service-worker.js
+          grep -F 'id="settings-theme-toggle"' index.html
+          grep -F 'theme-preview-dark' styles.css
+          grep -F 'theme-preview-light' styles.css
+          test -s index.html && test -s styles.css && test -s marketplace.js
