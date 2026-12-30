@@ -18,13 +18,13 @@
     catch (_) { return []; }
   };
   const selectedRoutines = () => {
-    const ids = [...$('coach-program-routines').selectedOptions].map(o => o.value);
+    const ids = [...$('coach-program-routines').querySelectorAll('input:checked')].map(o => o.value);
     return localRoutines().filter(r => ids.includes(String(r.id)));
   };
   const post = (path, body) => api(path, { method:'POST', headers:{ Prefer:'return=representation' }, body:JSON.stringify(body) });
   function fillRoutineOptions() {
     const list = localRoutines();
-    $('coach-program-routines').innerHTML = list.map(r => '<option value="'+esc(r.id)+'">'+esc(r.name)+' · '+(r.items?.length || 0)+' ejercicios</option>').join('') || '<option disabled>No tienes rutinas guardadas todavía</option>';
+    $('coach-program-routines').innerHTML = list.map(r => '<label class="coach-routine-choice"><input type="checkbox" value="'+esc(r.id)+'"><span><b>'+esc(r.name)+'</b><small>'+(r.items?.length || 0)+' ejercicios</small></span></label>').join('') || '<p class="muted">No tienes rutinas guardadas todavía.</p>';
   }
   function paintPrograms() {
     $('coach-program-list')?.remove();
