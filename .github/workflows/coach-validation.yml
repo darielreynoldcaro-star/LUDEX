@@ -30,6 +30,8 @@ jobs:
           node --check data.js
           node --check coach-catalog.js
           node --check app.js
+          node --check account.js
+          node --check coach-studio.js
           node --check marketplace.js
       - name: Comprobar integridad básica del HTML y recursos offline
         run: |
