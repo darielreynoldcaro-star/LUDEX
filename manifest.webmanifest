@@ -3,8 +3,8 @@
   "short_name": "LUDEX",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#090b0a",
-  "theme_color": "#090b0a",
+  "background_color": "#080b09",
+  "theme_color": "#080b09",
   "description": "LUDEX 0.9.10 — Entrenamiento, rutinas y Mercado de creadores. Publicado por REYNOLD TECHNOLOGIES.",
   "icons": [
     {
