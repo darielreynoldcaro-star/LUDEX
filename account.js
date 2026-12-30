@@ -146,7 +146,26 @@
     const rows = await authed('/rest/v1/profiles?select=display_name,role&id=eq.' + encodeURIComponent(user().id));
     return rows[0] || null;
   }
-  window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint, request: authed, getProfile, syncRequest, setSyncStatus };
+  async function uploadExerciseMedia(file) {
+    if (!user()?.id || !session?.access_token) throw new Error('Inicia sesión para subir imágenes.');
+    const profile = await getProfile();
+    if (!['creator','admin'].includes(profile?.role)) throw new Error('Necesitas una cuenta de creador para subir demostraciones.');
+    if (!file || !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) throw new Error('Formato no compatible. Usa JPG, PNG, WebP o GIF.');
+    if (file.size > 8 * 1024 * 1024) throw new Error('La imagen supera el límite de 8 MB.');
+    const safeName = String(file.name || 'exercise-image').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').slice(-90);
+    const path = user().id + '/' + Date.now() + '-' + safeName;
+    const response = await fetch(base + '/storage/v1/object/ludex-exercise-media/' + path, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + session.access_token, 'Content-Type': file.type, 'x-upsert': 'false' },
+      body: file
+    });
+    if (!response.ok) {
+      let detail = {}; try { detail = await response.json(); } catch (_) {}
+      throw new Error(detail.message || detail.error || 'No se pudo subir la imagen.');
+    }
+    return base + '/storage/v1/object/public/ludex-exercise-media/' + path;
+  }
+  window.LUDEX_ACCOUNT = { currentUser: user, refresh, paint, request: authed, getProfile, syncRequest, setSyncStatus, uploadExerciseMedia };
   async function init() { session = readSession(); if (session?.refresh_token && needsRefresh(session)) await refresh(); paint(); startSync(); }
   window.addEventListener('storage', event => {
     if (event.key === SESSION_KEY) {
