@@ -18,3 +18,9 @@ Esta actualización es de experiencia visual y accesibilidad. Conserva los flujo
 - Comprobar que el artefacto incluye los recursos y archivos estáticos.
 - Verificar el despliegue en el repositorio LUDEX-TEST.
 - Revisar navegación y pantallas en Safari de iPhone; la revisión física con VoiceOver y preferencias de movimiento reducido requiere el dispositivo.
+
+
+## LUDEX 0.9.10 · ajuste de navegación inferior
+- Se estrecha ligeramente la barra Liquid Glass y se mantiene centrada.
+- Se amplían los iconos, etiquetas y áreas de los cinco controles para mejorar su lectura y pulsación.
+- Se renueva la caché de la PWA para evitar que Safari conserve la hoja de estilos anterior.
