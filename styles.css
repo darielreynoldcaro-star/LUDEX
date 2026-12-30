@@ -1997,3 +1997,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     max-width: 315px !important;
   }
 }
+
+
+/* LUDEX Coach · biblioteca visual y constructor avanzado */
+.coach-builder-settings {
+  display:grid; gap:10px; padding:14px; margin:12px 0 18px;
+  border:1px solid var(--line); border-radius:16px;
+  background:linear-gradient(145deg,rgba(140,240,68,.07),rgba(255,255,255,.015));
+}
+.coach-builder-settings select { width:100%; }
+.coach-builder-settings .grid4 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.coach-builder-settings .grid4 label { min-width:0; }
+.coach-exercise-row { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:start; }
+.coach-exercise-row > .ihead,.coach-exercise-row > .grid4,.coach-exercise-row > input { grid-column:2; }
+.coach-exercise-thumb,.exercise-card-image {
+  width:100%; max-height:190px; object-fit:cover; border-radius:12px;
+  background:var(--panel); border:1px solid var(--line);
+}
+.coach-exercise-thumb { width:64px; height:64px; grid-column:1; grid-row:1 / span 3; }
+.exercise-card-image { aspect-ratio:16/9; }
+.pick img { width:42px; height:42px; object-fit:cover; border-radius:9px; }
+.pick:has(img) { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; column-gap:10px; }
+.pick:has(img) small { grid-column:2; }
+@media(max-width:420px) {
+  .coach-builder-settings .grid4 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .coach-builder-settings .grid4 input { min-width:0; padding-inline:7px; }
+  .coach-exercise-row { grid-template-columns:52px minmax(0,1fr); }
+  .coach-exercise-thumb { width:52px; height:52px; }
+}
