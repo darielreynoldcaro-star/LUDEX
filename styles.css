@@ -1945,3 +1945,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     max-width: 350px !important;
   }
 }
+
+
+/* LUDEX 0.9.9 · ancho real compacto de la navegación inferior */
+.bottom-nav {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(340px, calc(100% - 64px)) !important;
+  max-width: 340px !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 390px) {
+  .bottom-nav {
+    width: calc(100% - 48px) !important;
+    max-width: 340px !important;
+  }
+}
