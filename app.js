@@ -239,7 +239,21 @@ const last = (id) => {
   }
 };
 const dl = (t) => (t === "t" ? "seg" : t === "d" ? "km" : "reps");
+function scrollAppTop() {
+  const reset = () => {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (scroller) scroller.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const main = document.querySelector("main");
+    if (main && main.scrollHeight > main.clientHeight) main.scrollTop = 0;
+    window.scrollTo(0, 0);
+  };
+  reset();
+  requestAnimationFrame(reset);
+}
 function go(v, keep) {
+  const target = $(v);
+  if (!target || !target.classList.contains("view")) v = "home";
   document.querySelectorAll(".view").forEach((x) => {
     const active = x.id === v;
     x.classList.toggle("active", active);
@@ -253,18 +267,23 @@ function go(v, keep) {
     else x.removeAttribute("aria-current");
   });
   document.body.dataset.view = v;
-  ({
-    home: renderHome,
-    routines: () => showRt(db.routines.length ? "mine" : "tpl"),
-    library: renderLibrary,
-    train: renderTrain,
-    run: renderRun,
-    progress: renderProgress,
-    records: renderPR,
-    profile: fillProfile,
-    settings: fillSettings,
-  })[v]?.();
-  if (!keep) scrollTo({ top: 0 });
+  try {
+    ({
+      home: renderHome,
+      routines: () => showRt(db.routines.length ? "mine" : "tpl"),
+      library: renderLibrary,
+      train: renderTrain,
+      run: renderRun,
+      progress: renderProgress,
+      records: renderPR,
+      profile: fillProfile,
+      settings: fillSettings,
+    })[v]?.();
+  } catch (error) {
+    console.error("LUDEX navigation error:", v, error);
+    toast("No se pudo abrir esta sección. Vuelve a intentarlo.");
+  }
+  if (!keep) scrollAppTop();
   paintUnits();
 }
 $("home-edit")?.addEventListener("click",openHomeEditor);
@@ -1440,21 +1459,42 @@ function addTpl(t) {
   return r;
 }
 function showRt(t) {
+  if (!["mine", "tpl", "market"].includes(t)) t = "mine";
   window.rtChosen = 1;
   $("rt-mine").hidden = t !== "mine";
   $("rt-tpl").hidden = t !== "tpl";
   $("rt-market").hidden = t !== "market";
-  document.querySelectorAll("#rt-tabs [data-rt]").forEach((b) => b.classList.toggle("on", b.dataset.rt === t));
-  if (t === "tpl") renderTpl();
-  else if (t === "market") window.LUDEX_MARKET?.render();
-  else renderRoutines();
+  document.querySelectorAll("#rt-tabs [data-rt]").forEach((b) => {
+    const active = b.dataset.rt === t;
+    b.classList.toggle("on", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  try {
+    if (t === "tpl") renderTpl();
+    else if (t === "market") {
+      if (window.LUDEX_MARKET?.render) window.LUDEX_MARKET.render();
+      else {
+        const root = $("market-root");
+        if (root) root.innerHTML = '<article class="panel" role="status"><h3>Preparando el Mercado…</h3><p class="muted">Vuelve a intentarlo en unos segundos.</p></article>';
+      }
+    } else renderRoutines();
+  } catch (error) {
+    console.error("LUDEX routines tab error:", t, error);
+    toast("No se pudo abrir esta pestaña. Inténtalo otra vez.");
+  }
 }
 function renderTpl() {
   const T = (id) => TPL.find((t) => t.id === id);
   $("prog-list").innerHTML = PROG.map((p, i) => `<article class="item"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><p>${Object.keys(p.days).map((k) => DAY3[k] + " " + T(p.days[k]).n).join(" · ")}</p><div class="item-actions"><button class="primary" data-p="${i}">Aplicar a mi semana</button></div></article>`).join("");
   $("tpl-list").innerHTML = TPL.map((t) => `<article class="item"><div class="ihead"><h3>${esc(t.n)}</h3><span class="tag">${t.lv}</span></div><p>${esc(t.d)}</p><details><summary>${tplItems(t).length} ejercicios</summary>${tplItems(t).map((i) => `<div class="hrow"><span>${esc((ex(i.ex) || {}).name || i.ex)}</span><span>${i.sets} × ${i.reps}</span><i></i></div>`).join("")}</details><div class="item-actions"><button class="primary" data-t="${t.id}" data-a="go">Entrenar ahora</button><button class="secondary" data-t="${t.id}" data-a="add">Añadir a mis rutinas</button></div></article>`).join("");
 }
-$("rt-tabs").onclick = (e) => { const b = e.target.closest("[data-rt]"); if (b) showRt(b.dataset.rt); };
+$("rt-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rt]");
+  if (!b) return;
+  e.preventDefault();
+  showRt(b.dataset.rt);
+  scrollAppTop();
+});
 $("rt-tpl").onclick = (e) => {
   const b = e.target.closest("[data-t],[data-p]"); if (!b) return;
   if (b.dataset.p != null) {
