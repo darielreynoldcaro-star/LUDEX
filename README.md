@@ -1,4 +1,4 @@
-# LUDEX v0.9.8 — Forged by Discipline
+# LUDEX v0.9.12 — Forged by Discipline
 
 ## Novedades 0.9.8 · acabado visual de las fases 2, 3 y 4
 - Inicio: jerarquía visual más clara, emblema del gladiador, métricas compactas y módulos con mejor separación.
@@ -26,10 +26,16 @@ Esta actualización es de experiencia visual y accesibilidad. Conserva los flujo
 - Se renueva la caché de la PWA para evitar que Safari conserve la hoja de estilos anterior.
 
 
-## LUDEX 0.9.11 · Coach Studio (primera entrega)
+## LUDEX 0.9.12 · Coach Studio
 - Catálogo ampliado con movimientos de CrossFit, halterofilia, powerlifting, funcional, strongman, cardio, core y movilidad.
 - Constructor con formatos tradicionales, superseries, triseries, series gigantes, circuitos, AMRAP, EMOM, E2MOM, Tabata, For Time, HIIT, Ladder e híbrido.
 - Configuración de rondas, trabajo y descanso guardada en cada rutina.
 - Ejercicios personalizados con URL HTTPS o carga directa de imágenes JPG, PNG, WebP y GIF (máximo 8 MB) en Supabase Storage.
 - Almacenamiento público para visualizar las demostraciones; carga, modificación y borrado restringidos al creador propietario mediante RLS.
 - Preparación de datos compatible con la biblioteca local existente; sin reemplazar IDs históricos.
+
+- Estudio para entrenadores: creación de programas multisemana a partir de rutinas existentes.
+- Invitaciones de un solo uso para vincular cuentas de clientes.
+- Asignación de programas con copia congelada de la versión asignada.
+- Registro de sesiones completadas y panel inicial de seguimiento.
+- Nuevos recursos JS incluidos en la caché offline.
