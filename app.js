@@ -284,7 +284,8 @@ function go(v, keep) {
     toast("No se pudo abrir esta sección. Vuelve a intentarlo.");
   }
   if (!keep) scrollAppTop();
-  paintUnits();
+  try { paintUnits(); } catch (error) { console.error("LUDEX unit refresh error:", error); }
+  if (v === "settings") renderHealth().catch((error) => console.error("LUDEX health panel error:", error));
 }
 $("home-edit")?.addEventListener("click",openHomeEditor);
 $("top-avatar")?.addEventListener("click",()=>go("profile"));
@@ -1417,12 +1418,12 @@ function renderPR() {
 
 
 function paintUnits() {
-  document.querySelectorAll(".unit-toggle [data-u]").forEach((b) => b.classList.toggle("on", b.dataset.u === U()));
+  const unit = U();
+  document.querySelectorAll(".unit-toggle [data-u]").forEach((b) => b.classList.toggle("on", b.dataset.u === unit));
   const l = $("pr-wl");
-  if (l) l.textContent = "Peso (" + U() + ")";
+  if (l) l.textContent = "Peso (" + unit + ")";
   const ao = $("an-opt");
   if (ao) ao.checked = db.analytics !== 0;
-  if ($("health") && document.querySelector("#settings.active")) renderHealth();
 }
 function setUnits(u) {
   db.units = u;
@@ -1948,24 +1949,35 @@ function healthBanner() {
   b.hidden = !msg; b.classList.toggle("bad", bad); t.textContent = msg;
 }
 async function healthInfo() {
-  const bak = (() => { try { const x = JSON.parse(localStorage.getItem("ludex_bak") || "null"); return x && x.db ? { n: (x.db.workouts || []).length, t: x.t } : null; } catch (_) { return null; } })();
+  const workouts = Array.isArray(db?.workouts) ? db.workouts : [];
+  const bak = (() => { try { const x = JSON.parse(localStorage.getItem("ludex_bak") || "null"); return x && x.db ? { n: Array.isArray(x.db.workouts) ? x.db.workouts.length : 0, t: x.t } : null; } catch (_) { return null; } })();
   const o = {
     Versión: VER, Guardado: storageTest() ? "funciona" : "NO FUNCIONA", Instalada: IS_STANDALONE ? "sí" : "no",
     "Navegador de otra app": IN_APP ? "sí" : "no", Sistema: IS_IOS ? "iOS" : /Android/.test(UA) ? "Android" : "otro",
-    Entrenamientos: db.workouts.length, "Último guardado": db.lastSave ? new Date(db.lastSave).toLocaleString("es") : "nunca",
-    "Tamaño de los datos": Math.round(JSON.stringify(db).length / 1024) + " KB", "Copia automática": bak ? bak.n + " entrenamientos (" + new Date(bak.t).toLocaleDateString("es") + ")" : "ninguna",
+    Entrenamientos: workouts.length, "Último guardado": db?.lastSave ? new Date(db.lastSave).toLocaleString("es") : "nunca",
+    "Tamaño de los datos": (() => { try { return Math.round(JSON.stringify(db || {}).length / 1024) + " KB"; } catch (_) { return "no disponible"; } })(),
+    "Copia automática": bak ? bak.n + " entrenamientos (" + (bak.t ? new Date(bak.t).toLocaleDateString("es") : "fecha desconocida") + ")" : "ninguna",
   };
-  try { o["Almacenamiento persistente"] = navigator.storage && navigator.storage.persisted ? (await navigator.storage.persisted() ? "sí" : "no") : "no disponible"; } catch (_) {}
-  try { const e = await navigator.storage.estimate(); o["Espacio usado"] = Math.round(e.usage / 1024) + " KB de " + Math.round(e.quota / 1048576) + " MB"; } catch (_) {}
-  try { const r = await navigator.serviceWorker.getRegistration(); o["Uso sin conexión"] = r && r.active ? "lista" : "no"; } catch (_) {}
-  o["Navegador"] = UA.slice(0, 120);
+  try { o["Almacenamiento persistente"] = navigator.storage?.persisted ? (await navigator.storage.persisted() ? "sí" : "no") : "no disponible"; } catch (_) {}
+  try { const e = await navigator.storage?.estimate?.(); if (e) o["Espacio usado"] = Math.round((e.usage || 0) / 1024) + " KB de " + Math.round((e.quota || 0) / 1048576) + " MB"; } catch (_) {}
+  try { const r = await navigator.serviceWorker?.getRegistration?.(); o["Uso sin conexión"] = r?.active ? "lista" : "no"; } catch (_) {}
+  o["Navegador"] = String(UA || "desconocido").slice(0, 120);
   return { o, bak };
 }
 async function renderHealth() {
-  const { o, bak } = await healthInfo();
-  $("health-sum").textContent = (o.Guardado === "funciona" ? "El guardado funciona. " : "El guardado NO funciona en este navegador. ") + o.Entrenamientos + " entrenamientos guardados · último guardado: " + o["Último guardado"] + ".";
-  $("health-bak").hidden = !(bak && bak.n > db.workouts.length);
-  if (bak) $("health-bak-t").textContent = "Hay una copia automática con " + bak.n + " entrenamientos (tienes " + db.workouts.length + ").";
+  const summary = $("health-sum"), backup = $("health-bak"), backupText = $("health-bak-t");
+  if (!summary || !backup) return;
+  try {
+    const { o, bak } = await healthInfo();
+    const count = Array.isArray(db?.workouts) ? db.workouts.length : 0;
+    summary.textContent = (o.Guardado === "funciona" ? "El guardado funciona. " : "El guardado NO funciona en este navegador. ") + o.Entrenamientos + " entrenamientos guardados · último guardado: " + o["Último guardado"] + ".";
+    backup.hidden = !(bak && bak.n > count);
+    if (bak && backupText) backupText.textContent = "Hay una copia automática con " + bak.n + " entrenamientos (tienes " + count + ").";
+  } catch (error) {
+    console.error("LUDEX health panel render failed:", error);
+    summary.textContent = "No se pudo leer el estado del dispositivo. El resto de LUDEX debe seguir disponible.";
+    backup.hidden = true;
+  }
 }
 $("health-test").onclick = () => { const ok = storageTest(); toast(ok ? "El guardado funciona correctamente" : "Este navegador NO permite guardar datos"); renderHealth(); healthBanner(); };
 $("health-copy").onclick = async () => {
