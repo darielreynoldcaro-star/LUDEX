@@ -134,6 +134,10 @@
   async function publish(e) {
     e.preventDefault();
     const form=e.currentTarget,data=new FormData(form),db=window.LUDEX_APP_DATA?.();
+    if(!['creator','admin'].includes(profile?.role)) {
+      say('Para publicar, activa primero tu perfil de creador en la sección Mi cartera.',true);
+      return;
+    }
     const routine=db?.routines?.find(x=>String(x.id)===String(data.get('routine_id')));
     if(!routine)return say('Selecciona una rutina guardada en tu biblioteca.',true);
     if(!routine.items?.length)return say('La rutina debe contener al menos un ejercicio.',true);
@@ -209,8 +213,14 @@
     catch(err){say(err.message||'No se pudo actualizar la publicación.',true);}
   }
   async function becomeCreator() {
-    try{say('Activando perfil de creador…');await api('/rest/v1/rpc/request_ludex_creator',{method:'POST',body:'{}'});profile=await A().getProfile();await render();}
-    catch(err){say(err.message||'No se pudo activar el perfil de creador.',true);}
+    try{
+      say('Activando perfil de creador…');
+      await api('/rest/v1/rpc/request_ludex_creator',{method:'POST',body:'{}'});
+      profile=await A().getProfile();
+      if(!['creator','admin'].includes(profile?.role)) throw new Error('El servidor no confirmó el perfil de creador. Vuelve a iniciar sesión o inténtalo de nuevo.');
+      await render();
+      say('Perfil de creador activado. Ya puedes publicar tus rutinas.');
+    } catch(err){say(err.message||'No se pudo activar el perfil de creador.',true);}
   }
   async function requestTopup(e) {
     e.preventDefault();const form=e.currentTarget,d=new FormData(form);
