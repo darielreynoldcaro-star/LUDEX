@@ -31,11 +31,15 @@ jobs:
           grep -F 'const CACHE_NAME = "ludex-shell-v095";' dist/service-worker.js
 
       - name: Publicar preview en Cloudflare Pages
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::warning::No se publicó el preview: faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
+            echo "Preview pendiente: configura los secretos de Cloudflare Pages para este repositorio." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           npm install --global wrangler@4
           set -o pipefail
           wrangler pages deploy dist --project-name=ludex-78 --branch=test/ludex-0.9.4-accounts 2>&1 | tee /tmp/ludex-pages-deploy.log
@@ -44,9 +48,3 @@ jobs:
             echo "## LUDEX 0.9.5 · Preview listo" >> "$GITHUB_STEP_SUMMARY"
             echo "$URL" >> "$GITHUB_STEP_SUMMARY"
           fi
-
-      - name: Indicar credenciales de despliegue ausentes
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' }}
-        run: |
-          echo "::warning::No se publicó el preview: faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
-          echo "Preview pendiente: configura los secretos de Cloudflare Pages para el repositorio." >> "$GITHUB_STEP_SUMMARY"
