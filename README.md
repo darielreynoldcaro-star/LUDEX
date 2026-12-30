@@ -147,7 +147,7 @@ Esta candidata se prueba en la rama `test/ludex-0.9.4-accounts`. No es una publi
 - Solicitudes de retiro a BANDEC, BPA, BANMET u otro banco; el saldo queda reservado y administración registra el pago o devuelve el saldo si rechaza la solicitud.
 - El panel de administración incluye estadísticas, moderación, revisión de recargas/retiros y asignación de créditos sandbox para pruebas sin dinero real.
 - No hay transferencias de créditos entre usuarios. No se procesa ningún pago real automáticamente en esta versión.
-- El despliegue automático del preview requiere los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en GitHub → Settings → Secrets and variables → Actions. No compartas esos valores por el chat.
+- La publicación de la aplicación se gestiona desde GitHub Pages; Cloudflare no forma parte del flujo actual.
 - Migraciones aplicadas y versionadas: `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_MODERATION.sql`. Las copias reproducibles están en `supabase/migrations/`.
 
 ## LUDEX 0.9.4 · primera fase de cuentas (preparación)
@@ -157,3 +157,14 @@ Esta candidata se prueba en la rama `test/ludex-0.9.4-accounts`. No es una publi
 - Requiere ejecutar `LUDEX_SUPABASE_MIGRATION_0.9.4.sql` en Supabase antes de habilitar cuentas.
 - La versión 0.9.4 fue una fase de preparación. La sincronización y el Mercado de rutinas se incorporan y amplían en 0.9.5.
 - No publicar este paquete como versión oficial hasta completar pruebas de Supabase, autenticación, permisos y migración.
+
+
+## LUDEX 0.9.6 · renovación visual (rama de pruebas)
+- Navegación inferior rediseñada como cápsula flotante translúcida tipo Liquid Glass, inspirada en patrones recientes de navegación de iOS.
+- Cinco destinos conservados, con estados activos más claros, iconos refinados y emblema del gladiador integrado en Entrenar.
+- Mejoras visuales globales en paneles, tarjetas, formularios, botones, campos, estados de foco y tarjetas del Mercado.
+- Fondos con iluminación ambiental sutil, superficies con profundidad y sombras más consistentes.
+- Ajustes para pantallas pequeñas, zona segura de iPhone, movimiento reducido y transparencia reducida.
+- Se conserva la lógica de entrenamiento, cuentas, sincronización, Mercado y datos locales. No se modificó el esquema de Supabase.
+- Caché PWA actualizada a `ludex-shell-v096` para entregar los nuevos estilos.
+- Candidata de pruebas; no es publicación oficial.
