@@ -147,6 +147,7 @@ Esta candidata se prueba en la rama `test/ludex-0.9.4-accounts`. No es una publi
 - Solicitudes de retiro a BANDEC, BPA, BANMET u otro banco; el saldo queda reservado y administración registra el pago o devuelve el saldo si rechaza la solicitud.
 - El panel de administración incluye estadísticas, moderación, revisión de recargas/retiros y asignación de créditos sandbox para pruebas sin dinero real.
 - No hay transferencias de créditos entre usuarios. No se procesa ningún pago real automáticamente en esta versión.
+- El despliegue automático del preview requiere los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en GitHub → Settings → Secrets and variables → Actions. No compartas esos valores por el chat.
 - Migraciones aplicadas y versionadas: `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_MODERATION.sql`. Las copias reproducibles están en `supabase/migrations/`.
 
 ## LUDEX 0.9.4 · primera fase de cuentas (preparación)
