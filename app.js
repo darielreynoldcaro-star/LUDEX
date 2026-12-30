@@ -255,7 +255,7 @@ function go(v, keep) {
   document.body.dataset.view = v;
   ({
     home: renderHome,
-    routines: renderRoutines,
+    routines: () => showRt(db.routines.length ? "mine" : "tpl"),
     library: renderLibrary,
     train: renderTrain,
     run: renderRun,
@@ -534,7 +534,7 @@ function renderHomeGoals() {
   const bodyGoal=g.targetBodyWeight?`<p class="muted">Peso objetivo: ${show(g.targetBodyWeight)} ${U()}</p>`:"";
   $("home-goals-card").innerHTML=`<div class="panel-heading"><h2>Objetivo semanal</h2><button class="text-btn" data-view="progress">Editar</button></div><div class="goal-line"><strong>${count} / ${weekly}</strong><span>entrenamientos</span></div><div class="goal-track"><i style="width:${pct}%"></i></div><small class="muted">${pct>=100?"Objetivo cumplido. ¡Excelente trabajo!":`Te faltan ${Math.max(0,weekly-count)} entrenamientos para completar tu meta.`}</small>${bodyGoal}`;
   const prs=Object.values(prMap()).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,2);
-  $("home-records-card").innerHTML=`<div class="panel-heading"><h2>Récords recientes</h2><button class="text-btn" data-view="records">Ver todos</button></div>${prs.length?prs.map(x=>`<div class="home-pr-line"><b>${esc(x.n)}</b><strong>${show(x.w)} ${U()} × ${x.r}</strong></div>`).join(""):'<p class="muted">Tus nuevas marcas aparecerán aquí.</p>'}`;
+  $("home-records-card").innerHTML=`<div class="panel-heading"><h2>Récords recientes</h2><button class="text-btn" data-view="records">Ver todos</button></div>${prs.length?prs.map(x=>{const one=prStats(x.key).oneRM;return `<div class="home-pr-line"><b>${esc(x.n)}</b><strong>${show(x.w)} ${U()} × ${x.r}${one>0?` · 1RM ${show(one)} ${U()}`:""}</strong></div>`}).join(""):'<p class="muted">Tus nuevas marcas aparecerán aquí.</p>'}`;
 }
 function openHomeEditor() {
  const keys=["today","motivation","weekly","goals","records","recent"], names={today:"Entrenamiento de hoy",motivation:"El espíritu del gladiador",weekly:"Semana de combate",goals:"Objetivo semanal",records:"Récords recientes",recent:"Actividad reciente"};
@@ -1798,6 +1798,17 @@ applyAccent(db.accent, false);
 if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
 status();
 renderHome();
+// Conservar la pantalla abierta cuando se instala una actualización de la PWA.
+try {
+  const savedView = sessionStorage.getItem("ludex-update-view");
+  const savedRoutineTab = sessionStorage.getItem("ludex-update-routine-tab");
+  if (savedView && $(savedView)) {
+    sessionStorage.removeItem("ludex-update-view");
+    sessionStorage.removeItem("ludex-update-routine-tab");
+    go(savedView, true);
+    if (savedView === "routines" && savedRoutineTab) showRt(savedRoutineTab);
+  }
+} catch (_) {}
 if (db.active || db.run) wake();
 try {
   navigator.storage?.persist?.();
@@ -1852,6 +1863,10 @@ if ("serviceWorker" in navigator) {
     if (!hadController || reloadingForUpdate) return;
     if (db.active || db.run) { window.ludexPendingReload = true; return; }
     reloadingForUpdate = true;
+    try {
+      sessionStorage.setItem("ludex-update-view", document.querySelector(".view.active")?.id || "home");
+      sessionStorage.setItem("ludex-update-routine-tab", document.querySelector("#rt-tabs [data-rt].on")?.dataset.rt || "mine");
+    } catch (_) {}
     location.reload();
   });
   addEventListener("load", () => checkForLudexUpdate(false), { once: true });
