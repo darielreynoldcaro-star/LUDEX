@@ -267,6 +267,9 @@ const last = (id) => {
 };
 const dl = (t) => (t === "t" ? "seg" : t === "d" ? "km" : "reps");
 function go(v, keep) {
+  // Repetir la selección de la vista actual no debe reiniciar el scroll.
+  const previousView = document.body.dataset.view || document.querySelector(".view.active")?.id;
+  const sameView = previousView === v;
   document.querySelectorAll(".view").forEach((x) => {
     const active = x.id === v;
     x.classList.toggle("active", active);
@@ -291,7 +294,7 @@ function go(v, keep) {
     profile: fillProfile,
     settings: fillSettings,
   })[v]?.();
-  if (!keep) scrollTo({ top: 0 });
+  if (!keep && !sameView) scrollTo({ top: 0, behavior: "instant" });
   paintUnits();
 }
 $("home-edit")?.addEventListener("click",openHomeEditor);
