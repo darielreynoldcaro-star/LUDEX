@@ -18,12 +18,17 @@
     if (el) { el.textContent = text; el.classList.toggle('bad', !!bad); }
   };
   async function loadData() {
-    const [publicRows, accountData] = await Promise.all([
+    const results = await Promise.allSettled([
       api('/rest/v1/rpc/ludex_market_browse', { method: 'POST', body: JSON.stringify({ p_search: '', p_category: 'Todos', p_sort: 'newest' }) }),
       user() ? api('/rest/v1/rpc/ludex_my_marketplace_data', { method: 'POST', body: '{}' }) : Promise.resolve(null)
     ]);
-    listings = Array.isArray(publicRows) ? publicRows : [];
-    myData = accountData || {};
+    const browse = results[0], account = results[1];
+    listings = browse.status === 'fulfilled' && Array.isArray(browse.value) ? browse.value : [];
+    myData = account.status === 'fulfilled' ? (account.value || {}) : {};
+    return {
+      browseError: browse.status === 'rejected' ? browse.reason : null,
+      accountError: account.status === 'rejected' ? account.reason : null
+    };
   }
   function marketHeader() {
     const u = user();
@@ -236,15 +241,34 @@
     root.innerHTML='<div class="market-skeleton" aria-label="Cargando Mercado"><div class="skeleton-block skeleton-title"></div><div class="skeleton-block skeleton-line"></div><div class="skeleton-block skeleton-wallet"></div><div class="skeleton-block skeleton-card"></div><div class="skeleton-block skeleton-card"></div></div>';
   }
   async function render() {
-    if(loading)return;loading=true;renderMarketLoading();
-    try{
-      const u=user();
-      profile=u?await A().getProfile():null;
-      await loadData();
+    if (loading) return;
+    loading = true;
+    renderMarketLoading();
+    try {
+      const account = A();
+      if (!account?.request) throw new Error('El módulo de cuentas todavía no está disponible. Vuelve a intentarlo.');
+      const u = user();
+      profile = null;
+      if (u && typeof account.getProfile === 'function') {
+        try { profile = await account.getProfile(); }
+        catch (profileError) { profile = null; }
+      }
+      const result = await loadData();
       renderShell();
-    }catch(err){
-      root.innerHTML='<article class="panel" role="alert"><h3>No se pudo cargar el Mercado</h3><p class="muted">'+esc(err.message||'Error de conexión')+'</p><button class="secondary" data-market="retry">Reintentar</button></article>';
-    }finally{loading=false;root.setAttribute('aria-busy','false');}
+      if (result.browseError) {
+        const offline = !navigator.onLine;
+        say(offline
+          ? 'Estás sin conexión. El Mercado necesita Internet para cargar las publicaciones.'
+          : 'No se pudieron cargar las publicaciones. Comprueba tu conexión y pulsa Reintentar.', true);
+      } else if (result.accountError) {
+        say('El catálogo está disponible, pero no se pudieron cargar los datos de tu cuenta. Puedes reintentar.', true);
+      }
+    } catch (err) {
+      root.innerHTML = '<article class="panel" role="alert"><h3>No se pudo preparar el Mercado</h3><p class="muted">' + esc(err.message || 'Error de conexión') + '</p><button class="secondary" data-market="retry">Reintentar</button></article>';
+    } finally {
+      loading = false;
+      root.setAttribute('aria-busy', 'false');
+    }
   }
   root.addEventListener('click',e=>{if(e.target.closest('[data-market="retry"]'))render();});
   window.LUDEX_MARKET={render};
