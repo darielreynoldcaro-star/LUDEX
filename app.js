@@ -1801,6 +1801,9 @@ addEventListener("beforeinstallprompt", (e) => {
 });
 $("pick-g").innerHTML =
   "<option>Todos</option>" + G.map((g) => `<option>${g}</option>`).join("");
+const coachCategories = [...new Set(all().map(x => x.category).filter(Boolean))].sort();
+$("pick-category").innerHTML = "<option value=\"Todos\">Todas las categorías</option>" + coachCategories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+$("exercise-category-filter").innerHTML = "<option value=\"Todos\">Todas las categorías</option>" + coachCategories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
 $("eq-filter").innerHTML =
   "<option>Todos</option>" + EQ.map((g) => `<option>${g}</option>`).join("");
 $("custom-muscle").innerHTML = G.map((g) => `<option>${g}</option>`).join("");
