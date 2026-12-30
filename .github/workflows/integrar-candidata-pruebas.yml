@@ -59,7 +59,7 @@ jobs:
               "market styles": 'href="marketplace.css"' in html and "market-card" in css,
               "offline market cache": '"./marketplace.js"' in sw and '"./marketplace.css"' in sw,
               "new cache version": 'const CACHE_NAME = "ludex-shell-v098";' in sw,
-              "app version 0.9.8": 'VER = "0.9.6"' in app,
+              "app version 0.9.8": 'VER = "0.9.8"' in app,
               "browse RPC": "ludex_market_browse" in market and "ludex_market_browse" in read_migration,
               "wallet and seller data RPC": "ludex_my_marketplace_data" in market and "ludex_my_marketplace_data" in read_migration,
               "routine publishing": "ludex_create_market_listing" in market,
