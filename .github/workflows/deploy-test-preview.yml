@@ -1,0 +1,52 @@
+name: Deploy LUDEX 0.9.5 · preview Cloudflare
+
+on:
+  push:
+    branches:
+      - test/ludex-0.9.4-accounts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rama de pruebas
+        uses: actions/checkout@v4
+        with:
+          ref: test/ludex-0.9.4-accounts
+
+      - name: Preparar archivos estáticos
+        run: |
+          mkdir -p dist
+          cp index.html app.js data.js styles.css marketplace.css marketplace.js service-worker.js manifest.webmanifest account.js sync.js config.js cloud.js admin.html dist/
+          [ ! -d assets ] || cp -R assets dist/
+          [ ! -d icons ] || cp -R icons dist/
+          test -s dist/index.html
+          test -s dist/marketplace.js
+          test -s dist/marketplace.css
+          grep -F 'VER = "0.9.5"' dist/app.js
+          grep -F 'const CACHE_NAME = "ludex-shell-v095";' dist/service-worker.js
+
+      - name: Publicar preview en Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm install --global wrangler@4
+          set -o pipefail
+          wrangler pages deploy dist --project-name=ludex-78 --branch=test/ludex-0.9.4-accounts 2>&1 | tee /tmp/ludex-pages-deploy.log
+          URL=$(grep -Eo 'https://[A-Za-z0-9.-]+\\.pages\\.dev' /tmp/ludex-pages-deploy.log | tail -1 || true)
+          if [ -n "$URL" ]; then
+            echo "## LUDEX 0.9.5 · Preview listo" >> "$GITHUB_STEP_SUMMARY"
+            echo "$URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Indicar credenciales de despliegue ausentes
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' }}
+        run: |
+          echo "::warning::No se publicó el preview: faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
+          echo "Preview pendiente: configura los secretos de Cloudflare Pages para el repositorio." >> "$GITHUB_STEP_SUMMARY"
