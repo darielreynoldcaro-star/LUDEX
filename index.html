@@ -45,7 +45,7 @@
           <article class="panel" id="home-week-card"><h2>Tu semana de combate</h2><div id="week-strip" class="wstrip"></div></article>
           <article class="panel" id="home-goals-card"></article>
           <article class="panel" id="home-records-card"></article>
-          <article class="panel" id="home-recent-card"><div class="panel-heading"><h2>Actividad reciente</h2><button class="text-btn" data-view="progress">Ver todo</button></div><div id="recent-list" class="history-feed"></div></article>
+          <article class="panel" id="home-recent-card"><div class="panel-heading"><h2>Actividad reciente</h2><button type="button" class="text-btn" data-view="progress">Ver todo</button></div><div id="recent-list" class="history-feed"></div></article>
         </div>
         <div class="stats-grid">
           <article class="stat">
@@ -72,8 +72,8 @@
           <div id="week-plan"></div>
         </article>
         <div class="row">
-          <button class="primary" id="new-routine">Nueva rutina</button
-          ><button class="secondary" data-view="library">Biblioteca</button>
+          <button type="button" class="primary" id="new-routine">Nueva rutina</button
+          ><button type="button" class="secondary" data-view="library">Biblioteca</button>
         </div>
         <div id="builder" class="panel form" hidden><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
           <label for="r-name">Nombre de la rutina</label
@@ -97,8 +97,8 @@
           /><select id="pick-g" aria-label="Grupo muscular"></select>
           <div id="pick-list" class="picklist"></div><div id="pick-new" class="form" hidden><h3>Nuevo ejercicio</h3><label for="pn-name">Nombre</label><input id="pn-name"><label for="pn-muscle">Grupo muscular</label><select id="pn-muscle"></select><label for="pn-equip">Equipamiento</label><select id="pn-equip"></select><div class="row"><button class="primary" id="pn-save" type="button">Guardar y añadir</button><button class="secondary" id="pn-cancel" type="button">Cancelar</button></div></div>
           <div class="row">
-            <button class="primary" id="save-routine">Guardar rutina</button
-            ><button class="secondary" id="cancel-routine">Cancelar</button>
+            <button type="button" class="primary" id="save-routine">Guardar rutina</button
+            ><button type="button" class="secondary" id="cancel-routine">Cancelar</button>
           </div>
         </div>
         <div id="routine-list" class="stack"></div>
@@ -132,7 +132,7 @@
             rows="2"
             placeholder="Cómo se hace (opcional)"
           ></textarea
-          ><button id="save-custom-exercise" class="secondary">
+          ><button type="button" id="save-custom-exercise" class="secondary">
             Guardar ejercicio
           </button>
         </article>
@@ -144,7 +144,7 @@
           <div id="today-training"></div>
           <h2>Otras opciones de entrenamiento</h2>
           <div id="idle-routines" class="stack"></div>
-          <button id="start-free" class="primary">Entrenamiento libre</button>
+          <button type="button" id="start-free" class="primary">Entrenamiento libre</button>
         </div>
         <div id="train-live" hidden>
           <div class="panel form">
@@ -158,14 +158,14 @@
                 <small>Ejercicios</small><strong id="s-vol">0/0</strong></div><div><small>Volumen</small><strong id="s-live-volume">0 kg</strong>
               </div>
             </div>
-            <button id="begin" class="primary">Iniciar entrenamiento</button
-            ><button id="pause-session" class="secondary" hidden>Pausar</button>
+            <button type="button" id="begin" class="primary">Iniciar entrenamiento</button
+            ><button type="button" id="pause-session" class="secondary" hidden>Pausar</button>
           </div>
           <div id="live-items" class="stack"></div>
           <div class="panel form">
             <label for="add-ex">Añadir ejercicio a la sesión</label
             ><select id="add-ex"></select
-            ><button id="add-ex-btn" class="secondary">Añadir ejercicio</button
+            ><button type="button" id="add-ex-btn" class="secondary">Añadir ejercicio</button
             ><button class="text-btn" id="sess-new" type="button">¿No está? Crear ejercicio propio</button><label for="s-notes">Notas de la sesión</label
             ><textarea
               id="s-notes"
@@ -173,9 +173,9 @@
               placeholder="Cómo te sentiste…"
             ></textarea>
             <div class="row">
-              <button id="finish-session" class="primary">
+              <button type="button" id="finish-session" class="primary">
                 Finalizar y guardar</button
-              ><button id="discard-session" class="secondary">Descartar</button>
+              ><button type="button" id="discard-session" class="secondary">Descartar</button>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@
             Usa el GPS del teléfono para medir distancia y ritmo en tiempo real.
             También puedes importar un GPX de tu reloj o app (Garmin, Strava, Apple, etc.).
           </p>
-          <button id="start-run" class="primary">Empezar con GPS</button>
+          <button type="button" id="start-run" class="primary">Empezar con GPS</button>
           <label class="filebtn secondary" style="margin-top:10px">
             Importar GPX / TCX
             <input id="import-gpx" type="file" accept=".gpx,.tcx,application/gpx+xml" hidden />
@@ -229,8 +229,8 @@
           </div>
           <p id="gps-status" class="muted" style="margin:8px 0 0;font-size:12px">Buscando GPS…</p>
           <div class="row" style="margin-top:14px">
-            <button id="pause-run" class="secondary">Pausar</button>
-            <button id="end-run" class="primary">Terminar</button>
+            <button type="button" id="pause-run" class="secondary">Pausar</button>
+            <button type="button" id="end-run" class="primary">Terminar</button>
           </div>
         </div>
         <div id="run-form" class="panel form" hidden>
@@ -241,10 +241,10 @@
           <label for="run-notes">Notas</label>
           <input id="run-notes" placeholder="Terreno, sensaciones…" />
           <div class="row">
-            <button id="save-run" class="primary">Guardar carrera</button>
-            <button id="discard-run" class="secondary">Descartar</button>
+            <button type="button" id="save-run" class="primary">Guardar carrera</button>
+            <button type="button" id="discard-run" class="secondary">Descartar</button>
           </div>
-          <button id="export-gpx" class="secondary" style="width:100%;margin-top:8px" hidden>Exportar GPX</button>
+          <button type="button" id="export-gpx" class="secondary" style="width:100%;margin-top:8px" hidden>Exportar GPX</button>
         </div>
         <h2 class="section-title">Historial de carreras</h2>
         <div id="run-list" class="stack"></div>
@@ -268,9 +268,9 @@
         <div class="stats-grid progress-extra"><article class="stat"><span class="muted">Volumen total</span><strong id="p-total-volume">0 kg</strong></article><article class="stat"><span class="muted">Promedio semanal</span><strong id="p-average">0</strong></article><article class="stat"><span class="muted">Racha actual</span><strong id="p-streak-detail">0 días</strong></article></div>
         <article class="panel"><h2>Último entrenamiento</h2><div id="latest-workout-summary" aria-live="polite"><p class="muted">Tu resumen aparecerá después de entrenar.</p></div></article><article class="panel"><h2>Sesiones por semana</h2><div id="volume-chart" class="chart" role="img" aria-label="Entrenamientos por semana"></div></article>
         <article class="panel"><h2>Evolución de fuerza</h2><label for="strength-exercise">Ejercicio</label><select id="strength-exercise"></select><div id="strength-chart" class="chart" role="img" aria-label="Evolución estimada de fuerza"></div></article><article class="panel"><h2>Distribución muscular</h2><div id="p-muscles" aria-label="Distribución de volumen por grupo muscular"></div><h3 class="section-title">Grupos menos trabajados</h3><div id="groups-undertrained" aria-label="Grupos musculares menos trabajados"></div></article><article class="panel"><h2>Calendario de actividad</h2><p class="muted">Últimos 28 días · entrenamientos y descansos</p><div id="activity-calendar" class="activity-calendar" role="group" aria-label="Calendario de actividad de los últimos 28 días"></div></article>
-        <article class="panel form"><h2>Objetivos personales</h2><label for="goal-weekly">Entrenamientos por semana</label><input id="goal-weekly" type="number" min="1" max="14" value="4"><label for="goal-exercise">Ejercicio para objetivo de fuerza</label><select id="goal-exercise"></select><label for="goal-1rm">Objetivo de 1RM estimado (unidad configurada)</label><input id="goal-1rm" type="number" min="0" step="0.5"><label for="goal-body-weight">Peso corporal objetivo (unidad configurada)</label><input id="goal-body-weight" type="number" min="0" step="0.1"><button class="primary" id="save-goals">Guardar objetivos</button><div id="goal-progress" aria-live="polite"></div></article>
-        <article class="panel form"><h2>Evolución corporal (opcional)</h2><p class="muted">Registra tus mediciones para comparar cambios con el tiempo.</p><div class="two-col"><div><label for="body-weight">Peso corporal (unidad configurada)</label><input id="body-weight" type="number" min="0" step="0.1"></div><div><label for="body-fat">Grasa corporal (%)</label><input id="body-fat" type="number" min="0" max="100" step="0.1"></div><div><label for="body-waist">Cintura (cm)</label><input id="body-waist" type="number" min="0" step="0.1"></div><div><label for="body-chest">Pecho (cm)</label><input id="body-chest" type="number" min="0" step="0.1"></div><div><label for="body-arm">Brazo (cm)</label><input id="body-arm" type="number" min="0" step="0.1"></div><div><label for="body-leg">Pierna (cm)</label><input id="body-leg" type="number" min="0" step="0.1"></div></div><label for="body-photo">Foto de evolución (opcional)</label><input id="body-photo" type="file" accept="image/*"><button class="primary" id="body-save">Guardar medición</button><div id="body-gallery" class="body-gallery"></div><p id="body-latest" class="muted">Sin registros corporales</p><div id="body-history"></div></article>
-        <article class="panel"><h2>Running</h2><p class="muted">Tus sesiones de carrera y GPS siguen disponibles.</p><button class="secondary wide2" data-view="run">Abrir seguimiento de carrera</button></article>
+        <article class="panel form"><h2>Objetivos personales</h2><label for="goal-weekly">Entrenamientos por semana</label><input id="goal-weekly" type="number" min="1" max="14" value="4"><label for="goal-exercise">Ejercicio para objetivo de fuerza</label><select id="goal-exercise"></select><label for="goal-1rm">Objetivo de 1RM estimado (unidad configurada)</label><input id="goal-1rm" type="number" min="0" step="0.5"><label for="goal-body-weight">Peso corporal objetivo (unidad configurada)</label><input id="goal-body-weight" type="number" min="0" step="0.1"><button type="button" class="primary" id="save-goals">Guardar objetivos</button><div id="goal-progress" aria-live="polite"></div></article>
+        <article class="panel form"><h2>Evolución corporal (opcional)</h2><p class="muted">Registra tus mediciones para comparar cambios con el tiempo.</p><div class="two-col"><div><label for="body-weight">Peso corporal (unidad configurada)</label><input id="body-weight" type="number" min="0" step="0.1"></div><div><label for="body-fat">Grasa corporal (%)</label><input id="body-fat" type="number" min="0" max="100" step="0.1"></div><div><label for="body-waist">Cintura (cm)</label><input id="body-waist" type="number" min="0" step="0.1"></div><div><label for="body-chest">Pecho (cm)</label><input id="body-chest" type="number" min="0" step="0.1"></div><div><label for="body-arm">Brazo (cm)</label><input id="body-arm" type="number" min="0" step="0.1"></div><div><label for="body-leg">Pierna (cm)</label><input id="body-leg" type="number" min="0" step="0.1"></div></div><label for="body-photo">Foto de evolución (opcional)</label><input id="body-photo" type="file" accept="image/*"><button type="button" class="primary" id="body-save">Guardar medición</button><div id="body-gallery" class="body-gallery"></div><p id="body-latest" class="muted">Sin registros corporales</p><div id="body-history"></div></article>
+        <article class="panel"><h2>Running</h2><p class="muted">Tus sesiones de carrera y GPS siguen disponibles.</p><button type="button" class="secondary wide2" data-view="run">Abrir seguimiento de carrera</button></article>
         <article class="panel">
           <h2>Kilómetros corridos</h2>
           <strong class="big"><span id="p-km">0</span></strong>
@@ -285,12 +285,12 @@
         <p class="muted">Tus mejores marcas se actualizan automáticamente al guardar entrenamientos.</p>
         <article class="panel">
           <div class="panel-heading"><h2>Mis marcas</h2><div class="seg unit-toggle" role="group" aria-label="Unidad de peso"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div></div>
-          <button class="secondary" id="pr-add">Añadir récord manual</button>
+          <button type="button" class="secondary" id="pr-add">Añadir récord manual</button>
           <div id="pr-form" class="form" hidden>
            <label for="pr-name">Ejercicio</label><input id="pr-name" list="pr-names" autocomplete="off" placeholder="Escribe o elige un ejercicio"><datalist id="pr-names"></datalist>
            <div class="two-col"><div><label for="pr-w" id="pr-wl">Peso</label><input id="pr-w" type="number" inputmode="decimal" min="0" step="0.5"></div><div><label for="pr-r">Repeticiones</label><input id="pr-r" type="number" inputmode="numeric" min="1" value="1"></div></div>
            <label for="pr-d">Fecha</label><input id="pr-d" type="date">
-           <div class="row"><button class="primary" id="pr-save">Guardar récord</button><button class="secondary" id="pr-cancel">Cancelar</button></div>
+           <div class="row"><button type="button" class="primary" id="pr-save">Guardar récord</button><button type="button" class="secondary" id="pr-cancel">Cancelar</button></div>
           </div>
           <div id="pr-list"></div>
         </article>
@@ -414,10 +414,10 @@
           <p class="muted">LUDEX v<span id="app-ver"></span> · REYNOLD TECHNOLOGIES<br><small id="app-changelog">Nueva identidad deportiva, temas claro y oscuro renovados y mejoras de navegación.</small><br>Tus entrenamientos se guardan en este dispositivo y funcionan sin conexión.</p>
           <button id="check-updates" class="primary wide2" type="button">Buscar actualizaciones</button>
           <p id="update-feedback" class="muted" aria-live="polite">Las actualizaciones también se comprueban automáticamente.</p>
-          <button id="test-sound" class="secondary">Probar sonido del descanso</button>
-          <button id="export-data" class="secondary">Exportar copia de seguridad</button>
+          <button type="button" id="test-sound" class="secondary">Probar sonido del descanso</button>
+          <button type="button" id="export-data" class="secondary">Exportar copia de seguridad</button>
           <label class="secondary filebtn">Importar copia de seguridad<input id="import-data" type="file" accept="application/json,.json" hidden /></label>
-          <button id="install-button" class="secondary" hidden>Instalar LUDEX</button>
+          <button type="button" id="install-button" class="secondary" hidden>Instalar LUDEX</button>
         </article>
         <article class="panel form">
           <div class="suggestion-box"><h3>💬 Ayúdanos a mejorar LUDEX</h3><p class="muted">Envía ideas, errores o solicita nuevas funciones.</p><form id="suggestion-form" class="form"><select id="suggestion-type" aria-label="Tipo de sugerencia"><option>Idea para una función</option><option>Nuevo ejercicio</option><option>Problema o error</option><option>Mejora visual</option><option>Integración con dispositivo</option></select><input id="suggestion-contact" maxlength="120" autocomplete="off" placeholder="Opcional: tu WhatsApp o correo, si quieres respuesta" aria-label="Contacto opcional"><textarea id="suggestion-text" rows="3" maxlength="1000" required placeholder="Cuéntanos qué te gustaría ver en LUDEX…"></textarea><button class="primary" type="submit">Enviar sugerencia</button></form><p id="suggestion-feedback" class="muted" aria-live="polite"></p><label class="check-row"><input type="checkbox" id="an-opt"> Compartir estadísticas de uso anónimas</label><p class="muted"><small>Solo se envía un identificador anónimo del dispositivo, la versión y qué funciones usas (por ejemplo, «entrenamiento terminado»). Nunca tus ejercicios, pesos ni datos personales.</small></p></div>
@@ -431,28 +431,28 @@
       </div>
       <div class="rest-bar"><div id="rest-progress" class="rest-progress"></div></div>
       <div class="row0">
-        <button id="more-rest" class="secondary">+30 s</button>
-        <button id="skip-rest" class="secondary">Saltar</button>
+        <button type="button" id="more-rest" class="secondary">+30 s</button>
+        <button type="button" id="skip-rest" class="secondary">Saltar</button>
       </div>
     </div>
     <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item active" data-view="home" aria-label="Inicio">
+      <button type="button" class="nav-item active" data-view="home" aria-label="Inicio">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
         <span>Inicio</span>
       </button>
-      <button class="nav-item" data-view="routines" aria-label="Rutinas">
+      <button type="button" class="nav-item" data-view="routines" aria-label="Rutinas">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="m7 4-3 3 3 3M17 14l3 3-3 3"/></svg>
         <span>Rutinas</span>
       </button>
-      <button class="nav-item cta" data-view="train" aria-label="Entrenar">
+      <button type="button" class="nav-item cta" data-view="train" aria-label="Entrenar">
         <span class="cta-helmet"><img src="assets/logo/helmet-mark.png" alt="" /></span>
         <span>Entrenar</span>
       </button>
-      <button class="nav-item" data-view="records" aria-label="Récords">
+      <button type="button" class="nav-item" data-view="records" aria-label="Récords">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-7-3h6"/></svg>
         <span>Récords</span>
       </button>
-      <button class="nav-item" data-view="progress" aria-label="Progreso">
+      <button type="button" class="nav-item" data-view="progress" aria-label="Progreso">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
         <span>Progreso</span>
       </button>

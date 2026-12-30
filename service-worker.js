@@ -1,9 +1,9 @@
-/* LUDEX — service worker v0.9.12 fix2
+/* LUDEX — service worker v0.9.13 fix1
    Prioridad: que la app SIEMPRE abra, con o sin conexión, aunque la red esté "conectada" pero no responda.
    - La portada y los recursos se sirven desde la caché (offline-first); la red solo se usa en segundo plano.
    - Las respuestas con redirección se guardan "limpias": un navegador no puede abrir una navegación con una respuesta redirigida.
    - Recuerda cambiar CACHE_NAME en cada versión para que los usuarios reciban la actualización. */
-const CACHE_NAME = "ludex-shell-v0912-fix2";
+const CACHE_NAME = "ludex-shell-v0913-fix1";
 const CACHE_PREFIX = "ludex-shell-";
 const CRITICAL = ["./index.html", "./styles.css", "./app.js", "./data.js", "./account.js", "./sync.js", "./config.js", "./cloud.js", "./marketplace.js", "./marketplace.css", "./manifest.webmanifest"];
 const OPTIONAL = ["./assets/logo/helmet-mark.png", "./assets/logo/ludex-logo.png", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png"];
@@ -35,7 +35,10 @@ self.addEventListener("message", (event) => { if (event.data === "skip") self.sk
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)));
+    // Conservar una caché anterior como respaldo: si falta un recurso en la nueva,
+    // asset() puede recuperar la última copia funcional antes de recurrir a la red.
+    const previous = keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).sort().reverse();
+    await Promise.all(previous.slice(1).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });

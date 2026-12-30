@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id),
   KEY = "ludex_v020_data",
-  VER = "0.9.12",
+  VER = "0.9.13",
   LB = 2.20462;
 const G = [
   "Pecho",
@@ -239,18 +239,6 @@ const last = (id) => {
   }
 };
 const dl = (t) => (t === "t" ? "seg" : t === "d" ? "km" : "reps");
-function scrollAppTop() {
-  const reset = () => {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (scroller) scroller.scrollTop = 0;
-    document.body.scrollTop = 0;
-    const main = document.querySelector("main");
-    if (main && main.scrollHeight > main.clientHeight) main.scrollTop = 0;
-    window.scrollTo(0, 0);
-  };
-  reset();
-  requestAnimationFrame(reset);
-}
 function go(v, keep) {
   const target = $(v);
   if (!target || !target.classList.contains("view")) v = "home";
@@ -283,7 +271,7 @@ function go(v, keep) {
     console.error("LUDEX navigation error:", v, error);
     toast("No se pudo abrir esta sección. Vuelve a intentarlo.");
   }
-  if (!keep) scrollAppTop();
+  // Mantener la posición de lectura al cambiar de sección.
   try { paintUnits(); } catch (error) { console.error("LUDEX unit refresh error:", error); }
   if (v === "settings") renderHealth().catch((error) => console.error("LUDEX health panel error:", error));
 }
@@ -1494,7 +1482,6 @@ $("rt-tabs").addEventListener("click", (e) => {
   if (!b) return;
   e.preventDefault();
   showRt(b.dataset.rt);
-  scrollAppTop();
 });
 $("rt-tpl").onclick = (e) => {
   const b = e.target.closest("[data-t],[data-p]"); if (!b) return;
@@ -1641,13 +1628,13 @@ function fillProfile() {
   $("pf-days").innerHTML = chips(DAYS, p.days || [], (d, i) => i);
   $("pf-equip").innerHTML = chips(EQ, p.equip || [], (d) => d);
   $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Diseño renovado en Inicio, Entrenar, Rutinas, Mercado y Progreso; mejor legibilidad, accesibilidad y transiciones.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Navegación sin saltos de página, rutinas y Mercado más resistentes a conexiones lentas.";
   drawCard();
 }
 function fillSettings() {
   if ($("settings-units")) $("settings-units").value = U();
   if ($("app-ver")) $("app-ver").textContent = VER;
-  if ($("app-changelog")) $("app-changelog").textContent = "Diseño renovado en Inicio, Entrenar, Rutinas, Mercado y Progreso; mejor legibilidad, accesibilidad y transiciones.";
+  if ($("app-changelog")) $("app-changelog").textContent = "Navegación sin saltos de página, rutinas y Mercado más resistentes a conexiones lentas.";
   if ($("settings-theme-toggle")) $("settings-theme-toggle").textContent = db.theme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
   if ($("settings-accent")) $("settings-accent").value = db.accent || "green";
   const m=db.motivation||(db.motivation={favorites:[],notifications:true,lastNotified:""});

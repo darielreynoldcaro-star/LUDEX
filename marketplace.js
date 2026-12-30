@@ -1,4 +1,4 @@
-/* LUDEX 0.9.5 · Mercado, cartera CUP y publicaciones de creadores. */
+/* LUDEX 0.9.13 · Mercado resiliente con apertura inmediata y carga remota limitada. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -243,17 +243,19 @@
   async function render() {
     if (loading) return;
     loading = true;
-    renderMarketLoading();
+    const account = A();
     try {
-      const account = A();
       if (!account?.request) throw new Error('El módulo de cuentas todavía no está disponible. Vuelve a intentarlo.');
-      const u = user();
+      // Pintar la estructura antes de consultar la red: el Mercado siempre abre,
+      // incluso si el servidor tarda o el dispositivo está sin conexión.
+      renderShell();
+      say(navigator.onLine ? 'Conectando con el Mercado…' : 'Sin conexión. Puedes volver a intentarlo cuando recuperes Internet.', !navigator.onLine);
       profile = null;
-      if (u && typeof account.getProfile === 'function') {
-        try { profile = await account.getProfile(); }
-        catch (profileError) { profile = null; }
-      }
-      const result = await loadData();
+      const profileTask = user() && typeof account.getProfile === 'function'
+        ? account.getProfile().catch(() => null)
+        : Promise.resolve(null);
+      const [result, loadedProfile] = await Promise.all([loadData(), profileTask]);
+      profile = loadedProfile;
       renderShell();
       if (result.browseError) {
         const offline = !navigator.onLine;
@@ -262,9 +264,12 @@
           : 'No se pudieron cargar las publicaciones. Comprueba tu conexión y pulsa Reintentar.', true);
       } else if (result.accountError) {
         say('El catálogo está disponible, pero no se pudieron cargar los datos de tu cuenta. Puedes reintentar.', true);
+      } else {
+        say(listings.length ? 'Mercado actualizado.' : 'Todavía no hay publicaciones disponibles.');
       }
     } catch (err) {
-      root.innerHTML = '<article class="panel" role="alert"><h3>No se pudo preparar el Mercado</h3><p class="muted">' + esc(err.message || 'Error de conexión') + '</p><button class="secondary" data-market="retry">Reintentar</button></article>';
+      try { renderShell(); } catch (_) {}
+      say(err.message || 'No se pudo preparar el Mercado. Inténtalo de nuevo.', true);
     } finally {
       loading = false;
       root.setAttribute('aria-busy', 'false');

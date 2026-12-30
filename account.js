@@ -13,14 +13,27 @@
   const headers = (auth = true) => ({ 'Content-Type': 'application/json', apikey: key, ...(auth && session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}) });
   async function request(path, options = {}, auth = true) {
     if (!configured()) throw new Error('La conexión con LUDEX no está configurada.');
-    const res = await fetch(base + path, { ...options, headers: { ...headers(auth), ...(options.headers || {}) } });
-    let data = {}; try { data = await res.json(); } catch (_) {}
-    if (!res.ok) {
-      const error = new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').');
-      error.status = res.status;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(base + path, {
+        ...options,
+        signal: controller.signal,
+        headers: { ...headers(auth), ...(options.headers || {}) }
+      });
+      let data = {}; try { data = await res.json(); } catch (_) {}
+      if (!res.ok) {
+        const error = new Error(data.msg || data.message || data.error_description || data.error || 'No se pudo completar la operación (' + res.status + ').');
+        error.status = res.status;
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      if (error?.name === 'AbortError') throw new Error('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo de nuevo.');
       throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return data;
   }
   let refreshPromise = null;
   async function refresh() {
