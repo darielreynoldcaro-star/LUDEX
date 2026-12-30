@@ -30,5 +30,6 @@ Esta actualización es de experiencia visual y accesibilidad. Conserva los flujo
 - Catálogo ampliado con movimientos de CrossFit, halterofilia, powerlifting, funcional, strongman, cardio, core y movilidad.
 - Constructor con formatos tradicionales, superseries, triseries, series gigantes, circuitos, AMRAP, EMOM, E2MOM, Tabata, For Time, HIIT, Ladder e híbrido.
 - Configuración de rondas, trabajo y descanso guardada en cada rutina.
-- Ejercicios personalizados con enlace HTTPS a imagen o demostración.
+- Ejercicios personalizados con URL HTTPS o carga directa de imágenes JPG, PNG, WebP y GIF (máximo 8 MB) en Supabase Storage.
+- Almacenamiento público para visualizar las demostraciones; carga, modificación y borrado restringidos al creador propietario mediante RLS.
 - Preparación de datos compatible con la biblioteca local existente; sin reemplazar IDs históricos.
