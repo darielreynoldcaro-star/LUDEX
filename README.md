@@ -1,4 +1,4 @@
-# LUDEX v0.9.4 — Forged by Discipline
+# LUDEX v0.9.5 — Forged by Discipline
 
 ## Novedades 0.9.2
 - Corrección del envío de sugerencias a la tabla `suggestions` de Supabase.
@@ -135,6 +135,8 @@ Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
 - Versión del manifiesto y de la aplicación sincronizadas en 0.9.3.
 
 ## LUDEX 0.9.5 · Mercado de rutinas (rama de pruebas)
+
+Esta candidata se prueba en la rama `test/ludex-0.9.4-accounts`. No es una publicación oficial ni procesa pagos reales automáticamente.
 - Añade la pestaña Mercado dentro de Rutinas: catálogo público, búsqueda, categorías y orden por popularidad/precio.
 - Los perfiles con rol creador pueden publicar una rutina guardada, con descripción, categoría, nivel, duración y precio.
 - La publicación conserva una copia privada de la rutina y de los ejercicios necesarios; el catálogo público solo expone metadatos y una vista previa.
@@ -145,12 +147,12 @@ Recuerda: cambia CACHE_NAME en service-worker.js en cada versión.
 - Solicitudes de retiro a BANDEC, BPA, BANMET u otro banco; el saldo queda reservado y administración registra el pago o devuelve el saldo si rechaza la solicitud.
 - El panel de administración incluye estadísticas, moderación, revisión de recargas/retiros y asignación de créditos sandbox para pruebas sin dinero real.
 - No hay transferencias de créditos entre usuarios. No se procesa ningún pago real automáticamente en esta versión.
-- Migraciones de lectura segura y administración: `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql`.
+- Migraciones aplicadas y versionadas: `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_CORE.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_READ_API.sql`, `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_ADMIN.sql` y `LUDEX_SUPABASE_MIGRATION_0.9.5_MARKETPLACE_MODERATION.sql`. Las copias reproducibles están en `supabase/migrations/`.
 
 ## LUDEX 0.9.4 · primera fase de cuentas (preparación)
 - Añade registro e inicio/cierre de sesión con Supabase Auth.
 - Crea perfiles con rol inicial `user`; el usuario puede solicitar el rol `creator`. El rol `admin` no se puede asignar desde el cliente.
 - Añade una acción manual y explícita para guardar una copia JSON de los datos locales en la cuenta. La copia local no se borra ni se reemplaza y las importaciones repetidas se deduplican mediante SHA-256.
 - Requiere ejecutar `LUDEX_SUPABASE_MIGRATION_0.9.4.sql` en Supabase antes de habilitar cuentas.
-- Esta fase no implementa todavía sincronización continua, marketplace, cartera, pagos ni retiros.
+- La versión 0.9.4 fue una fase de preparación. La sincronización y el Mercado de rutinas se incorporan y amplían en 0.9.5.
 - No publicar este paquete como versión oficial hasta completar pruebas de Supabase, autenticación, permisos y migración.
