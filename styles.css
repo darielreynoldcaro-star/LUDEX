@@ -1815,7 +1815,7 @@ button,.nav-item,.chip,.pick { -webkit-user-select:none; user-select:none; }
 }
 
 
-/* LUDEX 0.9.7 · acabado visual de las pantallas */
+/* LUDEX 0.9.8 · acabado visual de las pantallas */
 :root {
   --ludex-card-glow: color-mix(in srgb,var(--green) 10%,transparent);
   --ludex-divider: color-mix(in srgb,var(--line) 78%,transparent);
