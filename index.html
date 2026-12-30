@@ -64,7 +64,7 @@
       </section>
       <section id="routines" class="view">
         <p class="eyebrow">PLANIFICACIÓN</p>
-        <h1>Mis rutinas</h1><div id="rt-tabs" class="seg"><button type="button" data-rt="mine" class="on">Mis rutinas</button><button type="button" data-rt="tpl">Rutinas de LUDEX</button><button type="button" data-rt="market">Mercado</button></div>
+        <h1>Mis rutinas</h1><div id="rt-tabs" class="seg"><button type="button" data-rt="mine" class="on">Mis rutinas</button><button type="button" data-rt="tpl">Rutinas de LUDEX</button><button type="button" data-rt="market">Mercado</button><button type="button" data-rt="coach">Estudio</button></div>
 <div id="rt-mine">
         <article class="panel">
           <h2>Mi semana</h2>
@@ -112,7 +112,40 @@
         </div>
         <div id="routine-list" class="stack"></div>
       </div>
-<div id="rt-tpl" hidden><p class="muted">Rutinas listas para empezar. Añádelas a tus rutinas para editarlas a tu medida.</p><h2 class="section-title">Programas semanales</h2><div id="prog-list" class="stack"></div><h2 class="section-title">Por grupo muscular</h2><div id="tpl-list" class="stack"></div></div><div id="rt-market" hidden><div id="market-root" aria-live="polite" aria-busy="false"></div></div></section>
+<div id="rt-tpl" hidden><p class="muted">Rutinas listas para empezar. Añádelas a tus rutinas para editarlas a tu medida.</p><h2 class="section-title">Programas semanales</h2><div id="prog-list" class="stack"></div><h2 class="section-title">Por grupo muscular</h2><div id="tpl-list" class="stack"></div></div><div id="rt-market" hidden><div id="market-root" aria-live="polite" aria-busy="false"></div></div>
+        <div id="rt-coach" hidden>
+          <p class="muted">Tu espacio profesional: programas por semanas, clientes, asignaciones y seguimiento.</p>
+          <p id="coach-feedback" class="muted" aria-live="polite"></p>
+          <article class="panel form" id="coach-program-panel">
+            <h2>Crear programa profesional</h2>
+            <label for="coach-program-title">Nombre del programa</label><input id="coach-program-title" maxlength="100" placeholder="Ej. Fuerza y acondicionamiento · 8 semanas">
+            <label for="coach-program-description">Descripción</label><textarea id="coach-program-description" rows="2" maxlength="3000" placeholder="Objetivo, público y recomendaciones"></textarea>
+            <div class="grid4"><label>Disciplina<input id="coach-program-discipline" maxlength="40" value="Fuerza"></label><label>Nivel<select id="coach-program-level"><option>Principiante</option><option selected>Intermedio</option><option>Avanzado</option></select></label><label>Semanas<input id="coach-program-weeks" type="number" min="1" max="52" value="4"></label></div>
+            <label for="coach-program-routines">Rutinas que incluye (puedes elegir varias)</label><select id="coach-program-routines" multiple size="5" aria-label="Rutinas para incluir en el programa"></select>
+            <button class="primary" id="coach-program-create" type="button">Guardar programa</button>
+          </article>
+          <article class="panel form">
+            <h2>Clientes</h2>
+            <p class="muted">Genera una invitación de un solo uso para vincular la cuenta del cliente.</p>
+            <button class="secondary" id="coach-invite-create" type="button">Crear invitación de cliente</button>
+            <div id="coach-invites" class="stack"></div>
+            <form id="coach-redeem-form" class="form"><label for="coach-redeem-code">¿Tienes un código de invitación?</label><input id="coach-redeem-code" required placeholder="Pega el código del entrenador"><button class="secondary" type="submit">Vincularme con el entrenador</button></form>
+            <div id="coach-clients" class="stack"></div>
+          </article>
+          <article class="panel form" id="coach-assignment-panel">
+            <h2>Asignar programa</h2>
+            <label for="coach-assign-client">Cliente</label><select id="coach-assign-client"></select>
+            <label for="coach-assign-program">Programa</label><select id="coach-assign-program"></select>
+            <button class="primary" id="coach-assign-create" type="button">Asignar programa</button>
+            <div id="coach-assignments" class="stack"></div>
+          </article>
+          <article class="panel form">
+            <h2>Mi progreso asignado</h2><div id="coach-my-assignments" class="stack"></div>
+          </article>
+          <article class="panel form">
+            <h2>Seguimiento de clientes</h2><div id="coach-progress" class="stack"></div>
+          </article>
+        </div></section>
       <section id="library" class="view">
         <p class="eyebrow">BIBLIOTECA</p>
         <h1>Ejercicios</h1>
